@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>がっこうのことば図鑑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* layout: one phone-width column; header with language switch, 3 views (words / show the teacher / help), card grid -> bottom sheet */
+:root{
+  --bg:#f1f5f3; --surface:#ffffff; --ink:#17242b; --muted:#56686d;
+  --accent:#17695a; --accent-ink:#ffffff; --sun:#ffcf33; --sun-ink:#3a2c00;
+  --tile:#e3eeea; --line:#d3deda;
+  --display:"Zen Maru Gothic","Noto Sans JP","Noto Sans Devanagari",system-ui,sans-serif;
+  --body:"Noto Sans JP","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f181a; --surface:#18262b; --ink:#eaf2ef; --muted:#a0b3b1;
+    --accent:#5cc7ab; --accent-ink:#0b1a16; --sun:#ffcf33; --sun-ink:#3a2c00;
+    --tile:#22363b; --line:#2d4248; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f181a; --surface:#18262b; --ink:#eaf2ef; --muted:#a0b3b1;
+  --accent:#5cc7ab; --accent-ink:#0b1a16; --sun:#ffcf33; --sun-ink:#3a2c00;
+  --tile:#22363b; --line:#2d4248; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 48px}
+header{padding:20px 0 12px;display:flex;flex-direction:column;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:44px;height:44px;border-radius:12px;background:var(--sun);color:var(--sun-ink);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:22px;flex:none}
+h1{font-family:var(--display);font-weight:900;font-size:22px;line-height:1.3;margin:0;text-wrap:balance}
+.sub{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.langs{display:flex;flex-wrap:wrap;gap:8px}
+.langs button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;min-height:40px}
+.langs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav a{text-decoration:none;color:var(--ink);text-align:center;padding:10px 6px;border-radius:12px;font-weight:700;font-size:14px;line-height:1.3;background:var(--surface);border:1.5px solid var(--line);display:grid;place-items:center;min-height:48px}
+nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+section{display:flex;flex-direction:column;gap:14px;padding-top:10px}
+section[hidden]{display:none}
+#q{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700;min-height:40px;white-space:nowrap}
+.chips button[aria-pressed="true"]{background:var(--sun);color:var(--sun-ink);border-color:var(--sun)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card:hover{border-color:var(--accent)}
+.pic{background:var(--tile);border-radius:12px;aspect-ratio:4/3;display:grid;place-items:center;font-size:46px;line-height:1;color:var(--ink)}
+.pic svg{width:58%;height:auto}
+.jp{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.9}
+.jp rt{font-family:var(--body);font-weight:400;font-size:10px;color:var(--muted)}
+.gloss{font-size:14px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.empty{color:var(--muted);padding:24px 0;text-align:center}
+.note{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(8,16,18,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.veil[hidden]{display:none}
+.sheet{background:var(--surface);color:var(--ink);width:100%;max-width:720px;max-height:92%;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px}
+@media (min-width:760px){.veil{align-items:center}.sheet{border-radius:22px}}
+.sheet-top{display:flex;justify-content:flex-end}
+.x{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;min-height:40px}
+.hero{display:flex;gap:14px;align-items:center}
+.hero .pic{width:112px;flex:none;font-size:54px}
+.hero .jp{font-size:28px;line-height:2}
+.hero .jp rt{font-size:12px}
+.ro{color:var(--muted);font-size:14px;margin:0}
+.name{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.4;margin:0}
+.desc{margin:0;max-width:65ch}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;min-height:46px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+h2{font-family:var(--display);font-size:16px;margin:0;line-height:1.4}
+.todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;background:var(--tile);border-radius:12px;padding:10px 12px;line-height:1.55}
+.todo input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--accent)}
+/* teacher */
+.phrases{display:flex;flex-direction:column;gap:10px}
+.phrase{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.phrase:hover{border-color:var(--accent)}
+.phrase b{font-size:16px;line-height:1.45}
+.phrase span{font-size:13px;color:var(--muted);line-height:1.5}
+.showcard{background:var(--sun);color:var(--sun-ink);border-radius:18px;padding:22px 18px;font-family:var(--display);font-weight:700;font-size:clamp(24px,7vw,36px);line-height:1.6;overflow-wrap:anywhere}
+.reasons button{border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700;min-height:40px}
+.reasons button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* help */
+.box{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.box p{margin:0;max-width:65ch}
+.tel{font-family:var(--display);font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--accent);text-decoration:none}
+.box a{color:var(--accent);font-weight:700;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.card,.phrase{transition:border-color .15s}}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stages button{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 8px;font-weight:700;font-size:15px;line-height:1.4;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.stages button .em{font-size:22px;line-height:1}
+.stages button .em img{display:block;width:56px;height:56px;object-fit:contain;border-radius:10px;background:#fff}
+.pic.has-img{background:#fff;overflow:hidden;padding:6px}
+.pic img{display:block;width:100%;height:100%;object-fit:contain}
+.hero .pic.has-img{height:112px;padding:4px}
+.stages button[aria-pressed="true"]{border-color:var(--accent);background:var(--tile)}
+:root[lang="ja"] .stages button{line-height:2}
+/* wide screens: use the width instead of one tall column */
+.wrap{max-width:960px}
+.sheet{max-width:960px}
+nav{grid-template-columns:1fr 1.5fr 1fr}
+.phrases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));align-items:stretch}
+.phrase.wide,.phrases .kid{grid-column:1/-1}
+.phrase{justify-content:center}
+.showcard{text-align:center;font-size:clamp(24px,5.5vw,46px);padding:28px 24px}
+.romaji{text-align:center;font-size:clamp(16px,2.2vw,20px)}
+@media (min-width:760px){.kid{max-width:560px}}
+/* furigana and reading aids */
+rt{font-size:.52em;font-weight:400;font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--muted)}
+.showcard{line-height:2.1}
+.showcard rt{color:inherit;opacity:.8}
+.btn rt,nav a[aria-current="page"] rt,.chips button[aria-pressed="true"] rt{color:inherit}
+:root[lang="ja"] .gloss,:root[lang="ja"] .desc,:root[lang="ja"] .todo label,:root[lang="ja"] .phrase b,:root[lang="ja"] nav a,:root[lang="ja"] .sub,:root[lang="ja"] .note,:root[lang="ja"] h2,:root[lang="ja"] .name,:root[lang="ja"] .box p,:root[lang="ja"] .btn,:root[lang="ja"] .chips button,:root[lang="ja"] .x{line-height:2.1}
+.romaji{margin:0;font-size:16px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.kid{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}
+.kid label{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4;color:var(--muted);min-width:0}
+.kid input{width:100%;min-width:0;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font-size:16px}
+/* Chinese and Korean text uses its own faces; Japanese words keep the Japanese face */
+:root[lang="zh"]{--display:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;--body:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+:root[lang="ko"]{--display:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--body:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+h1,.mark,.jp,.showcard{font-family:"Zen Maru Gothic","Noto Sans JP",system-ui,sans-serif}
+.jp rt,.phrase span[lang="ja"]{font-family:"Noto Sans JP",system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 44 44" width="36" height="36"><path d="M22 8V3.5h6l-1.6 2 1.6 2h-6" fill="#e5484d" stroke="#17242b" stroke-width="1.4" stroke-linejoin="round"/><rect x="7" y="22" width="30" height="15" rx="1.5" fill="#fff" stroke="#17242b" stroke-width="2"/><rect x="16" y="15" width="12" height="22" fill="#fff" stroke="#17242b" stroke-width="2"/><path d="M13.5 16L22 8l8.5 8z" fill="#17695a" stroke="#17242b" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="21.5" r="3" fill="#fff" stroke="#17242b" stroke-width="1.6"/><path d="M22 19.8v1.9l1.3 0.9" fill="none" stroke="#17242b" stroke-width="1.2" stroke-linecap="round"/><rect x="19.5" y="29" width="5" height="8" rx="1" fill="#17242b"/><rect x="9.5" y="26" width="4" height="4.5" rx=".6" fill="#17695a"/><rect x="30.5" y="26" width="4" height="4.5" rx=".6" fill="#17695a"/></svg></div>
+      <div>
+        <h1>えん・がっこうの ことば図鑑</h1>
+        <p class="sub" id="sub"></p>
+      </div>
+    </div>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+    <div class="stages" id="stages" role="group" aria-label="Stage"></div>
+  </header>
+
+  <nav aria-label="Views">
+    <a href="#words" id="nav-words"></a>
+    <a href="#teacher" id="nav-teacher"></a>
+    <a href="#help" id="nav-help"></a>
+  </nav>
+
+  <section id="view-words">
+    <input id="q" type="search" autocomplete="off">
+    <div class="chips" id="chips" role="group"></div>
+    <div class="grid" id="grid"></div>
+    <p class="note" id="varies1"></p>
+  </section>
+
+  <section id="view-teacher" hidden>
+    <p class="note" id="t-intro" style="font-size:15px"></p>
+    <div class="phrases" id="phrases"></div>
+  </section>
+
+  <section id="view-help" hidden>
+    <div id="help"></div>
+  </section>
+</div>
+
+<div class="veil" id="veil" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div>
+</div>
+
+<script>
+"use strict";
+var LANGS=[["ja","やさしい にほんご"],["en","English"],["vi","Tiếng Việt"],["tl","Tagalog"],["zh","中文"],["idn","Bahasa Indonesia"],["ko","한국어"]];
+/* Indonesian is keyed "idn" inside the tables, because "id" is each entry's own identifier */
+/* Nepali translations stay in the tables (key "ne") but are hidden until a native speaker has checked them: add ["ne","नेपाली"] back to LANGS to show them */
+var TR_KEYS=["ja_","en","vi","ne","tl","zh","idn","ko"];
+function htmlLang(l){return l==="idn"?"id":l;}
+
+var UI={
+ sub:{ja:"外国から 来た 保護者の ための、日本の 学校の ことば",en:"Japanese school words, explained for parents from abroad",vi:"Giải thích từ ngữ trường học Nhật Bản cho phụ huynh người nước ngoài",ne:"विदेशबाट आएका अभिभावकका लागि जापानी विद्यालयका शब्दहरू"},
+ words:{ja:"ことば",en:"Words",vi:"Từ ngữ",ne:"शब्दहरू"},
+ teacher:{ja:"先生に 見せる",en:"Show the teacher",vi:"Cho giáo viên xem",ne:"शिक्षकलाई देखाउने"},
+ help:{ja:"そうだん",en:"Get help",vi:"Tư vấn",ne:"सहयोग"},
+ search:{ja:"ことばを さがす（れい：うわぐつ）",en:"Search (e.g. uwagutsu, shoes)",vi:"Tìm từ (ví dụ: uwagutsu, giày)",ne:"शब्द खोज्नुहोस् (जस्तै: uwagutsu)"},
+ all:{ja:"すべて",en:"All",vi:"Tất cả",ne:"सबै"},
+ items:{ja:"持ち物",en:"Things to bring",vi:"Đồ dùng",ne:"सामान"},
+ daily:{ja:"毎日の こと",en:"Every day",vi:"Hằng ngày",ne:"दैनिक"},
+ events:{ja:"行事",en:"Events",vi:"Sự kiện",ne:"कार्यक्रम"},
+ contact:{ja:"れんらく・お金",en:"Notices & money",vi:"Liên lạc & tiền",ne:"सूचना र पैसा"},
+ todo:{ja:"やること",en:"What to do",vi:"Việc cần làm",ne:"के गर्ने"},
+ listen:{ja:"音を 聞く",en:"Listen",vi:"Nghe",ne:"सुन्नुहोस्"},
+ ask:{ja:"この ことばを 先生に 聞く",en:"Ask the teacher about this",vi:"Hỏi giáo viên về từ này",ne:"यसबारे शिक्षकलाई सोध्नुहोस्"},
+ varies:{ja:"学校に よって ちがいます。わからない ときは 先生に 聞いて ください。",en:"Details differ by school. If you are unsure, ask the teacher.",vi:"Mỗi trường có thể khác nhau. Nếu không rõ, hãy hỏi giáo viên.",ne:"विद्यालयअनुसार फरक हुन सक्छ। नबुझेमा शिक्षकलाई सोध्नुहोस्।"},
+ show:{ja:"この 画面を 先生に 見せて ください",en:"Show this screen to the teacher",vi:"Hãy cho giáo viên xem màn hình này",ne:"यो स्क्रिन शिक्षकलाई देखाउनुहोस्"},
+ close:{ja:"とじる",en:"Close",vi:"Đóng",ne:"बन्द गर्नुहोस्"},
+ tIntro:{ja:"言いたい ことを えらんで ください。日本語が 大きく 出ます。",en:"Choose what you want to say. It appears in large Japanese to show the teacher.",vi:"Chọn điều bạn muốn nói. Câu tiếng Nhật sẽ hiện to để bạn đưa cho giáo viên xem.",ne:"भन्न चाहेको कुरा छान्नुहोस्। शिक्षकलाई देखाउन जापानी भाषामा ठूलो अक्षरमा देखिन्छ।"},
+ reason:{ja:"りゆう",en:"Reason",vi:"Lý do",ne:"कारण"},
+ none:{ja:"見つかりませんでした",en:"No words found",vi:"Không tìm thấy",ne:"भेटिएन"},
+ h1:{ja:"久留米市 外国人相談窓口",en:"Kurume City consultation desk for foreign residents",vi:"Quầy tư vấn cho người nước ngoài của thành phố Kurume",ne:"कुरुमे नगरको विदेशी नागरिक परामर्श केन्द्र"},
+ h1b:{ja:"生活で こまった とき、無料で 相談できます。月曜日〜金曜日 8:30〜17:15（祝日は 休み）。市役所 6階。",en:"Free advice on life in Japan. Monday to Friday, 8:30–17:15 (closed on public holidays). City Hall, 6th floor.",vi:"Tư vấn miễn phí về cuộc sống tại Nhật. Thứ Hai đến thứ Sáu, 8:30–17:15 (nghỉ ngày lễ). Tầng 6, Tòa thị chính.",ne:"जापानको जीवनबारे निःशुल्क परामर्श। सोमबारदेखि शुक्रबार, ८:३०–१७:१५ (सार्वजनिक बिदामा बन्द)। नगर कार्यालय, ६ तला।"},
+ h2:{ja:"市の 生活ガイドブック",en:"City life guidebook",vi:"Sổ tay hướng dẫn đời sống của thành phố",ne:"नगरको जीवन निर्देशिका"},
+ h2b:{ja:"手続き、税金、保険、ごみ などの 説明が、8つの ことばで 読めます。",en:"Procedures, tax, insurance, garbage and more, available in 8 languages.",vi:"Giải thích về thủ tục, thuế, bảo hiểm, rác thải... bằng 8 ngôn ngữ.",ne:"प्रक्रिया, कर, बीमा, फोहोर आदिबारे ८ भाषामा पढ्न सकिन्छ।"},
+ h2l:{ja:"久留米市の ページを ひらく",en:"Open the Kurume City page",vi:"Mở trang của thành phố Kurume",ne:"कुरुमे नगरको पृष्ठ खोल्नुहोस्"},
+ h3:{ja:"学校の お金が たいへんな とき",en:"If school costs are hard to pay",vi:"Khi khó khăn về chi phí học tập",ne:"विद्यालयको खर्च गाह्रो भएमा"},
+ h3b:{ja:"就学援助（しゅうがくえんじょ）と いう 制度が あります。学校か 市役所に 相談して ください。",en:"There is a support system called shūgaku enjo. Ask your school or city hall.",vi:"Có chế độ hỗ trợ gọi là shūgaku enjo. Hãy hỏi nhà trường hoặc tòa thị chính.",ne:"shūgaku enjo भन्ने सहयोग व्यवस्था छ। विद्यालय वा नगर कार्यालयमा सोध्नुहोस्।"},
+ about:{ja:"この アプリは 試作です。久留米市の 公式アプリでは ありません。翻訳は これから 確認します。",en:"This app is a prototype. It is not an official Kurume City app. Translations are still being checked.",vi:"Ứng dụng này là bản thử nghiệm, không phải ứng dụng chính thức của thành phố Kurume. Bản dịch đang được kiểm tra.",ne:"यो एप परीक्षण संस्करण हो। यो कुरुमे नगरको आधिकारिक एप होइन। अनुवाद जाँच हुँदैछ।"}
+};
+
+var SVG={
+ uwagutsu:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40c0-8 6-14 14-14h8l10 8c6 3 16 3 16 9v3H8z" fill="#fff" stroke="#17242b" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 46h48v3a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#e5484d" stroke="#17242b" stroke-width="2.5"/><path d="M27 27l9 9" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/></svg>',
+ cap:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 40a20 20 0 0 1 40 0z" fill="#e5484d" stroke="#17242b" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 20a20 20 0 0 1 20 20H32z" fill="#fff" stroke="#17242b" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 40h36c8 0 14 3 14 7H8z" fill="#e5484d" stroke="#17242b" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+ smock:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 14a10 7 0 0 1 20 0z" fill="#fff" stroke="#17242b" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 24l-12 8 5 8 7-4v22h20V36l7 4 5-8-12-8c-2 4-18 4-20 0z" fill="#fff" stroke="#17242b" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 30v26" stroke="#17242b" stroke-width="2" stroke-dasharray="2 4"/></svg>',
+ zokin:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="18" width="48" height="30" rx="3" fill="#fff" stroke="#17242b" stroke-width="2.5"/><path d="M12 22l40 22M52 22L12 44M12 22h40v22H12z" fill="none" stroke="#17695a" stroke-width="2" stroke-dasharray="3 3"/></svg>',
+ towel:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="11" r="6" fill="none" stroke="#17242b" stroke-width="2.5"/><rect x="15" y="17" width="34" height="40" rx="3" fill="#fff" stroke="#17242b" stroke-width="2.5"/><path d="M16.5 27h31M16.5 47h31" stroke="#4aa3df" stroke-width="5"/></svg>',
+ bottle:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="25" y="8" width="14" height="11" rx="3" fill="#fff" stroke="#17242b" stroke-width="2.5"/><rect x="21" y="19" width="22" height="38" rx="7" fill="#4aa3df" stroke="#17242b" stroke-width="2.5"/><path d="M21 31h22" stroke="#17242b" stroke-width="2.5"/></svg>'
+};
+
+/* each word: id, category, Japanese, reading, romaji, picture, and per language [short name, explanation, [what to do]] */
+var WORDS=[
+{id:"uwagutsu",c:"items",ja:"上靴",y:"うわぐつ",r:"uwagutsu",p:"svg:uwagutsu",
+ ja_:["学校の 中で はく くつ","学校の 中では 外の くつを ぬいで、うわぐつを はきます。白い くつが 多いです。",["なまえを 書きます","金曜日に 持って 帰ったら 洗います。月曜日に 持って 行きます"]],
+ en:["Indoor shoes","Children take off their outdoor shoes at the entrance and wear these inside the school. They are usually white.",["Write your child's name on them","They usually come home on Friday. Wash them and send them back on Monday"]],
+ vi:["Giày đi trong trường","Ở trường, trẻ cởi giày đi ngoài đường và mang giày này trong lớp. Thường là giày màu trắng.",["Viết tên con lên giày","Thường mang về vào thứ Sáu. Giặt sạch và mang đến trường vào thứ Hai"]],
+ ne:["विद्यालयभित्र लगाउने जुत्ता","विद्यालयको ढोकामा बाहिरको जुत्ता फुकालेर भित्र यो जुत्ता लगाइन्छ। प्रायः सेतो रङको हुन्छ।",["जुत्तामा बच्चाको नाम लेख्नुहोस्","प्रायः शुक्रबार घर ल्याइन्छ। धोएर सोमबार फेरि पठाउनुहोस्"]]},
+{id:"randoseru",c:"items",ja:"ランドセル",y:"らんどせる",r:"randoseru",p:"🎒",
+ ja_:["小学生の かばん","小学生が せなかに せおう かばんです。6年間 使います。色は 自由な 学校が 多いです。",["入学の 前に 買います","高い ものも あります。おさがりや リュックで よいか、学校に 聞いても いいです"]],
+ en:["Elementary school backpack","A sturdy backpack that elementary students use for all six years. Most schools let you choose any color.",["Buy one before your child starts school","They can be expensive. You can ask the school if a second-hand one or another backpack is OK"]],
+ vi:["Cặp sách tiểu học","Cặp đeo lưng chắc chắn, học sinh tiểu học dùng suốt 6 năm. Hầu hết các trường cho chọn màu tự do.",["Mua trước khi con nhập học","Giá có thể cao. Bạn có thể hỏi trường xem dùng cặp cũ hoặc ba lô khác có được không"]],
+ ne:["प्राथमिक विद्यालयको झोला","प्राथमिक विद्यालयका विद्यार्थीले ६ वर्षसम्म पिठ्युँमा बोक्ने बलियो झोला। धेरै विद्यालयमा रङ आफैँ छान्न पाइन्छ।",["भर्ना हुनुअघि किन्नुहोस्","महँगो हुन सक्छ। पुरानो वा अरू झोला हुन्छ कि भनेर विद्यालयलाई सोध्न सकिन्छ"]]},
+{id:"taisofuku",c:"items",ja:"体操服",y:"たいそうふく",r:"taisōfuku",p:"👕",
+ ja_:["体育の ときに 着る ふく","体育（うんどう）の じゅぎょうで 着ます。学校で きまった ふくが あります。",["学校が 言う 店で 買います","なまえを 書きます","使ったら 持って 帰って 洗います"]],
+ en:["Gym clothes","Worn for P.E. class. Each school has its own set.",["Buy the set at the shop the school tells you","Write your child's name on it","Wash it when it comes home"]],
+ vi:["Quần áo thể dục","Mặc trong giờ thể dục. Mỗi trường có bộ đồ riêng.",["Mua tại cửa hàng do trường chỉ định","Viết tên con lên quần áo","Giặt khi con mang về"]],
+ ne:["शारीरिक शिक्षाको पोसाक","शारीरिक शिक्षा (खेलकुद) को कक्षामा लगाइन्छ। हरेक विद्यालयको आफ्नै पोसाक हुन्छ।",["विद्यालयले भनेको पसलमा किन्नुहोस्","बच्चाको नाम लेख्नुहोस्","घर ल्याएपछि धुनुहोस्"]]},
+{id:"akashirobo",c:"items",ja:"赤白帽",y:"あかしろぼう",r:"akashirobō",p:"svg:cap",
+ ja_:["赤と 白の ぼうし","体育や 運動会で かぶります。うらがえすと 色が かわります。チームを 分ける ために 使います。",["なまえを 書きます"]],
+ en:["Red-and-white cap","A reversible cap for P.E. and sports day. Children flip it to show their team color.",["Write your child's name on it"]],
+ vi:["Mũ đỏ trắng","Mũ hai mặt dùng trong giờ thể dục và hội thao. Lộn mặt mũ để đổi màu theo đội.",["Viết tên con lên mũ"]],
+ ne:["रातो-सेतो टोपी","शारीरिक शिक्षा र खेलकुद दिवसमा लगाइने टोपी। उल्ट्याउँदा रङ बदलिन्छ, टोली छुट्याउन प्रयोग हुन्छ।",["टोपीमा नाम लेख्नुहोस्"]]},
+{id:"kyushokugi",c:"items",ja:"給食着",y:"きゅうしょくぎ",r:"kyūshokugi",p:"svg:smock",
+ ja_:["給食を くばる ときの 白い ふく","給食当番（くばる 係）の 子どもが 着ます。学校の ものを じゅんばんに 使います。",["金曜日に 持って 帰ったら、洗います","アイロンを かけて、月曜日に 学校へ 返します"]],
+ en:["Lunch-serving smock","A white smock and cap worn by children on lunch duty. It belongs to the school and children take turns using it.",["If it comes home on Friday, wash it","Iron it and return it to school on Monday"]],
+ vi:["Áo trực nhật bữa trưa","Áo và mũ trắng cho học sinh đến lượt chia cơm trưa. Đây là đồ của trường, các em thay phiên nhau dùng.",["Nếu con mang về vào thứ Sáu, hãy giặt sạch","Ủi phẳng và trả lại trường vào thứ Hai"]],
+ ne:["खाना बाँड्दा लगाउने सेतो लुगा","खाना बाँड्ने पालो परेका बच्चाले लगाउने सेतो लुगा र टोपी। यो विद्यालयको हो, पालैपालो प्रयोग हुन्छ।",["शुक्रबार घर ल्याएमा धुनुहोस्","इस्त्री गरेर सोमबार विद्यालय फिर्ता गर्नुहोस्"]]},
+{id:"suito",c:"items",ja:"水筒",y:"すいとう",r:"suitō",p:"svg:bottle",
+ ja_:["のみものを 入れる ボトル","お茶か 水を 入れて、毎日 持って 行きます。ジュースは だめな 学校が 多いです。",["お茶か 水を 入れます","なまえを 書きます"]],
+ en:["Water bottle","Children bring tea or water every day. Most schools do not allow juice.",["Fill it with water or tea","Write your child's name on it"]],
+ vi:["Bình nước","Con mang trà hoặc nước lọc đến trường mỗi ngày. Hầu hết các trường không cho mang nước ngọt.",["Đổ nước lọc hoặc trà","Viết tên con lên bình"]],
+ ne:["पानीको बोतल","हरेक दिन चिया वा पानी हालेर लैजाने। धेरै विद्यालयमा जुस लैजान पाइँदैन।",["पानी वा चिया हाल्नुहोस्","बोतलमा नाम लेख्नुहोस्"]]},
+{id:"zokin",c:"items",ja:"雑巾",y:"ぞうきん",r:"zōkin",p:"svg:zokin",
+ ja_:["そうじの ぬの","子どもが 学校を そうじ する ときに 使う ぬのです。4月に 持って 行く ことが 多いです。",["100円ショップで 買えます。古い タオルで 作っても いいです"]],
+ en:["Cleaning cloth","A cloth children use when they clean the school. Schools often ask for one or two in April.",["You can buy them at a 100-yen shop or sew one from an old towel"]],
+ vi:["Giẻ lau","Khăn để học sinh lau dọn trường lớp. Trường thường yêu cầu mang 1–2 cái vào tháng 4.",["Có thể mua ở cửa hàng 100 yên hoặc may từ khăn cũ"]],
+ ne:["सफा गर्ने कपडा","बच्चाहरूले विद्यालय सफा गर्दा प्रयोग गर्ने कपडा। प्रायः अप्रिलमा १–२ वटा ल्याउन भनिन्छ।",["१०० येन पसलमा पाइन्छ, पुरानो तौलियाबाट बनाउन पनि सकिन्छ"]]},
+{id:"shuji",c:"items",ja:"習字道具",y:"しゅうじどうぐ",r:"shūji dōgu",p:"🖌️",
+ ja_:["ふでで 字を 書く 道具","ふで、すみ、すずりの セットです。小学3年生から 使います。",["学校から 申し込みの 紙が 来ます","自分で 店で 買っても いいです"]],
+ en:["Calligraphy set","A set with brush, ink and inkstone for writing class, used from 3rd grade.",["The school sends an order form","You may also buy a set at a shop yourself"]],
+ vi:["Bộ dụng cụ thư pháp","Bộ gồm bút lông, mực và nghiên mực, dùng từ lớp 3 tiểu học.",["Trường sẽ gửi giấy đăng ký mua","Bạn cũng có thể tự mua ở cửa hàng"]],
+ ne:["क्यालिग्राफी सामग्री","ब्रस, मसी र मसीदानीको सेट। प्राथमिक कक्षा ३ देखि प्रयोग हुन्छ।",["विद्यालयले अर्डर फारम पठाउँछ","आफैँ पसलमा किन्न पनि सकिन्छ"]]},
+{id:"seifuku",c:"items",ja:"制服",y:"せいふく",r:"seifuku",p:"👔",
+ ja_:["学校で きまった ふく","中学校では 制服を 着ます。小学校でも 制服が ある 学校が あります。",["入学説明会で 買い方を 聞きます","お金が たいへんな ときは 就学援助を 相談します"]],
+ en:["School uniform","Junior high students wear a uniform. Some elementary schools have one too.",["You will hear how to buy it at the school orientation","If the cost is hard, ask about school expense aid (shūgaku enjo)"]],
+ vi:["Đồng phục","Học sinh trung học cơ sở mặc đồng phục. Một số trường tiểu học cũng có đồng phục.",["Cách mua sẽ được hướng dẫn tại buổi giới thiệu nhập học","Nếu khó khăn về chi phí, hãy hỏi về hỗ trợ chi phí học tập (shūgaku enjo)"]],
+ ne:["विद्यालयको पोसाक","जुनियर हाई स्कुलमा पोसाक लगाइन्छ। केही प्राथमिक विद्यालयमा पनि हुन्छ।",["भर्ना अभिमुखीकरणमा किन्ने तरिका बताइन्छ","खर्च गाह्रो भएमा शिक्षा खर्च सहयोग (shūgaku enjo) बारे सोध्नुहोस्"]]},
+{id:"kyushoku",c:"daily",ja:"給食",y:"きゅうしょく",r:"kyūshoku",p:"🍱",
+ ja_:["学校の ひるごはん","みんなで 同じ ひるごはんを 教室で 食べます。お金が かかります。",["アレルギーや 宗教で 食べられない ものは、先生に 言います","こんだて表で 毎日の メニューが わかります"]],
+ en:["School lunch","Everyone eats the same lunch together in the classroom. There is a monthly fee.",["Tell the teacher about allergies or foods your child cannot eat for religious reasons","The monthly menu sheet (kondate-hyō) shows each day's meal"]],
+ vi:["Bữa trưa ở trường","Cả lớp ăn cùng một suất trưa trong lớp học. Có thu phí hằng tháng.",["Báo cho giáo viên nếu con bị dị ứng hoặc không ăn được món nào vì lý do tôn giáo","Bảng thực đơn hằng tháng (kondate-hyō) ghi món ăn mỗi ngày"]],
+ ne:["विद्यालयको दिउँसोको खाना","सबैले कक्षाकोठामा एउटै खाना सँगै खान्छन्। मासिक शुल्क लाग्छ।",["एलर्जी वा धर्मका कारण खान नहुने कुरा भए शिक्षकलाई भन्नुहोस्","मासिक मेनु तालिका (kondate-hyō) मा हरेक दिनको खाना लेखिएको हुन्छ"]]},
+{id:"soji",c:"daily",ja:"掃除",y:"そうじ",r:"sōji",p:"🧹",
+ ja_:["子どもが 学校を きれいに する 時間","日本の 学校では、子どもが 毎日 教室や ろうかを そうじ します。ばつ では ありません。",["とくに ありません。ぞうきんが いる ことが あります"]],
+ en:["Cleaning time","In Japanese schools, children clean their classroom and hallways every day. It is part of school life, not a punishment.",["Nothing special. The school may ask for a cleaning cloth"]],
+ vi:["Giờ dọn vệ sinh","Ở trường Nhật, học sinh tự lau dọn lớp học và hành lang mỗi ngày. Đây là một phần sinh hoạt, không phải hình phạt.",["Không cần chuẩn bị gì đặc biệt. Đôi khi trường yêu cầu mang giẻ lau"]],
+ ne:["सफाइको समय","जापानका विद्यालयमा बच्चाहरूले हरेक दिन कक्षाकोठा र करिडोर सफा गर्छन्। यो सजाय होइन, विद्यालय जीवनको भाग हो।",["खास तयारी चाहिँदैन। कहिलेकाहीँ सफा गर्ने कपडा चाहिन्छ"]]},
+{id:"shukudai",c:"daily",ja:"宿題",y:"しゅくだい",r:"shukudai",p:"✏️",
+ ja_:["家で する べんきょう","毎日 あります。音読（声に 出して 読む）は、家の 人が 聞いて カードに サインを します。",["した か どうか 見ます","音読カードに サインを します。日本語が わからなくても、聞くだけで だいじょうぶです"]],
+ en:["Homework","Given almost every day. For reading aloud (ondoku), a family member listens and signs a card.",["Check that it is done","Sign the reading card. You only need to listen, even if you do not understand the Japanese"]],
+ vi:["Bài tập về nhà","Hầu như ngày nào cũng có. Với bài đọc to (ondoku), người nhà nghe con đọc rồi ký vào thẻ.",["Kiểm tra xem con đã làm chưa","Ký vào thẻ đọc. Chỉ cần nghe con đọc là được, dù bạn không hiểu tiếng Nhật"]],
+ ne:["गृहकार्य","लगभग हरेक दिन हुन्छ। ठूलो स्वरले पढ्ने गृहकार्य (ondoku) मा परिवारले सुनेर कार्डमा सही गर्नुपर्छ।",["गरेको छ कि छैन हेर्नुहोस्","पढाइ कार्डमा सही गर्नुहोस्। जापानी नबुझे पनि सुनिदिए पुग्छ"]]},
+{id:"tokohan",c:"daily",ja:"登校班",y:"とうこうはん",r:"tōkōhan",p:"🚸",
+ ja_:["いっしょに 学校へ 歩く グループ","近くの 子どもが あつまって、いっしょに 歩いて 学校へ 行きます。ない 学校も あります。",["あつまる 場所と 時間を 聞きます","休む ときは、班の 人にも 言います"]],
+ en:["Walking-to-school group","Children living nearby meet and walk to school together. Not every school has groups.",["Ask for the meeting place and time","If your child is absent, tell the group as well"]],
+ vi:["Nhóm đi học cùng nhau","Các em nhà gần nhau tập trung rồi cùng đi bộ đến trường. Không phải trường nào cũng có.",["Hỏi địa điểm và giờ tập trung","Khi con nghỉ học, hãy báo cho nhóm biết"]],
+ ne:["सँगै विद्यालय जाने समूह","नजिकै बस्ने बच्चाहरू भेला भएर सँगै हिँडेर विद्यालय जान्छन्। सबै विद्यालयमा हुँदैन।",["भेला हुने ठाउँ र समय सोध्नुहोस्","बच्चा बिदा बस्दा समूहलाई पनि खबर गर्नुहोस्"]]},
+{id:"kimei",c:"daily",ja:"記名",y:"きめい",r:"kimei",p:"🏷️",
+ ja_:["持ち物に なまえを 書く こと","日本の 学校では、えんぴつ 1本まで、ぜんぶの 持ち物に なまえを 書きます。",["ひらがなか カタカナで 書きます","なまえシールや なまえスタンプが べんりです"]],
+ en:["Labeling with names","In Japanese schools, every belonging gets the child's name, down to each pencil.",["Write the name in hiragana or katakana","Name stickers or a name stamp make this easier"]],
+ vi:["Ghi tên lên đồ dùng","Ở trường Nhật, mọi đồ dùng đều phải ghi tên con, kể cả từng cây bút chì.",["Viết tên bằng hiragana hoặc katakana","Dùng nhãn dán tên hoặc con dấu tên sẽ tiện hơn"]],
+ ne:["सामानमा नाम लेख्ने","जापानी विद्यालयमा हरेक सामानमा, एउटा पेन्सिलसम्ममा पनि बच्चाको नाम लेखिन्छ।",["हिरागाना वा काताकानामा लेख्नुहोस्","नामको स्टिकर वा छाप प्रयोग गर्दा सजिलो हुन्छ"]]},
+{id:"setsumeikai",c:"events",ja:"入学説明会",y:"にゅうがくせつめいかい",r:"nyūgaku setsumeikai",p:"🏫",
+ ja_:["入学の 前の 説明の 会","入学の 前（1月〜2月ごろ）に、保護者が 学校で 説明を 聞きます。じゅんびする ものが わかります。",["かならず 行きます","通訳が ひつような ときは、前に 学校に 言います"]],
+ en:["Pre-enrollment orientation","A meeting for parents held before enrollment, around January–February. You learn what to prepare.",["Please attend","If you need an interpreter, tell the school in advance"]],
+ vi:["Buổi giới thiệu trước nhập học","Buổi họp dành cho phụ huynh trước khi nhập học, khoảng tháng 1–2. Bạn sẽ biết cần chuẩn bị những gì.",["Hãy cố gắng tham dự","Nếu cần phiên dịch, hãy báo trước cho trường"]],
+ ne:["भर्नाअघिको अभिमुखीकरण","भर्ना हुनुअघि (जनवरी–फेब्रुअरीतिर) अभिभावकका लागि हुने बैठक। के–के तयार गर्ने थाहा हुन्छ।",["अवश्य जानुहोस्","दोभासे चाहिएमा पहिले नै विद्यालयलाई भन्नुहोस्"]]},
+{id:"nyugakushiki",c:"events",ja:"入学式",y:"にゅうがくしき",r:"nyūgakushiki",p:"🌸",
+ ja_:["入学の おいわいの 式","4月に あります。保護者も いっしょに 行きます。きれいな ふくを 着る 人が 多いです。",["保護者も 行きます","スリッパ（中で はく もの）を 持って 行きます"]],
+ en:["Entrance ceremony","Held in April to welcome new students. Parents attend too, and most people dress formally.",["Parents attend with the child","Bring indoor slippers for yourself"]],
+ vi:["Lễ nhập học","Tổ chức vào tháng 4 để chào đón học sinh mới. Phụ huynh cùng dự và thường mặc trang phục lịch sự.",["Phụ huynh đi cùng con","Mang theo dép đi trong nhà cho mình"]],
+ ne:["भर्ना समारोह","अप्रिलमा नयाँ विद्यार्थीलाई स्वागत गर्ने समारोह। अभिभावक पनि जान्छन्, धेरैले औपचारिक लुगा लगाउँछन्।",["अभिभावक पनि सँगै जानुहोस्","आफ्ना लागि भित्र लगाउने चप्पल लैजानुहोस्"]]},
+{id:"sankan",c:"events",ja:"授業参観",y:"じゅぎょうさんかん",r:"jugyō sankan",p:"👀",
+ ja_:["保護者が じゅぎょうを 見る 日","保護者が 教室に 入って、子どもの じゅぎょうを 見ます。1年に 何回か あります。",["行ける ときは 行きます。行けなくても だいじょうぶです","スリッパを 持って 行きます"]],
+ en:["Open class day","Parents come into the classroom and watch a lesson. It happens a few times a year.",["Come if you can. It is OK if you cannot","Bring indoor slippers"]],
+ vi:["Ngày dự giờ","Phụ huynh vào lớp xem con học. Mỗi năm có vài lần.",["Hãy đến nếu có thể. Không đến được cũng không sao","Mang theo dép đi trong nhà"]],
+ ne:["कक्षा अवलोकन दिन","अभिभावक कक्षाकोठामा गएर बच्चाको पढाइ हेर्ने दिन। वर्षमा केही पटक हुन्छ।",["सकेमा जानुहोस्। जान नसके पनि ठीक छ","भित्र लगाउने चप्पल लैजानुहोस्"]]},
+{id:"kateihomon",c:"events",ja:"家庭訪問",y:"かていほうもん",r:"katei hōmon",p:"🏠",
+ ja_:["先生が 家に 来る 日","4月〜5月ごろ、たんにんの 先生が 家に 来て、10分くらい 話します。げんかんで 話す ことが 多いです。",["つごうの いい 日を 紙に 書いて 出します","お茶や おかしは いりません"]],
+ en:["Home visit","Around April–May the homeroom teacher visits your home and talks for about 10 minutes, often just at the entrance.",["Fill in the form with the days that suit you","You do not need to serve tea or snacks"]],
+ vi:["Giáo viên thăm nhà","Khoảng tháng 4–5, giáo viên chủ nhiệm đến nhà và nói chuyện khoảng 10 phút, thường chỉ ở cửa ra vào.",["Ghi ngày giờ thuận tiện vào giấy và nộp lại","Không cần mời trà hay bánh"]],
+ ne:["शिक्षकको घर भ्रमण","अप्रिल–मेतिर कक्षा शिक्षक घरमा आएर करिब १० मिनेट कुरा गर्छन्, प्रायः ढोकामै।",["मिल्ने दिन फारममा लेखेर बुझाउनुहोस्","चिया वा खाजा दिनु पर्दैन"]]},
+{id:"kondan",c:"events",ja:"個人懇談",y:"こじんこんだん",r:"kojin kondan",p:"💬",
+ ja_:["先生と 保護者が 話す 日","先生と 1人ずつ 話します。子どもの 学校の ようすを 聞けます。中学校では 子どもも いっしょに 話します（三者面談）。",["日と 時間の 紙を 出します","聞きたい ことを メモして 行きます"]],
+ en:["Parent–teacher meeting","A one-on-one talk with the teacher about how your child is doing. In junior high the student joins too (sansha mendan).",["Return the form with your preferred day and time","Note down what you want to ask"]],
+ vi:["Họp riêng với giáo viên","Gặp riêng giáo viên để nghe về tình hình của con ở trường. Ở trung học cơ sở, học sinh cùng tham gia (sansha mendan).",["Nộp giấy ghi ngày giờ mong muốn","Ghi sẵn những điều muốn hỏi"]],
+ ne:["शिक्षक–अभिभावक भेट","शिक्षकसँग एक्लाएक्लै भेटेर बच्चाको विद्यालयको अवस्था सुन्ने। जुनियर हाईमा विद्यार्थी पनि सँगै बस्छ (sansha mendan)।",["मिल्ने दिन र समयको फारम बुझाउनुहोस्","सोध्न चाहेका कुरा टिपेर जानुहोस्"]]},
+{id:"undokai",c:"events",ja:"運動会",y:"うんどうかい",r:"undōkai",p:"🏃",
+ ja_:["スポーツの 行事","子どもが 走ったり おどったり します。家族が 見に 行きます。土曜日や 日曜日に ある ことが 多いです。",["おべんとうが いるか、おたよりで たしかめます","体操服と 赤白帽で 行きます"]],
+ en:["Sports day","Children run races and perform dances while families watch. It is often held on a Saturday or Sunday.",["Check the notice to see if a packed lunch is needed","Your child wears gym clothes and the red-and-white cap"]],
+ vi:["Hội thao","Học sinh thi chạy, biểu diễn nhảy múa, gia đình đến xem. Thường tổ chức vào thứ Bảy hoặc Chủ nhật.",["Xem thông báo để biết có cần mang cơm hộp không","Con mặc quần áo thể dục và đội mũ đỏ trắng"]],
+ ne:["खेलकुद दिवस","बच्चाहरू दौडन्छन् र नाच्छन्, परिवार हेर्न आउँछन्। प्रायः शनिबार वा आइतबार हुन्छ।",["घरबाट खाना (बेन्तो) चाहिन्छ कि सूचनामा हेर्नुहोस्","बच्चाले खेलकुद पोसाक र रातो-सेतो टोपी लगाउँछ"]]},
+{id:"ensoku",c:"events",ja:"遠足",y:"えんそく",r:"ensoku",p:"🏞️",
+ ja_:["みんなで 出かける 日","クラスで 公園などへ 出かけます。給食が ないので、おべんとうを 持って 行きます。",["おべんとう、水筒、しきもの（すわる シート）を 持たせます","おやつの きまりを おたよりで 見ます"]],
+ en:["School outing","The class goes out to a park or similar place. There is no school lunch that day, so children bring a packed lunch.",["Pack a lunch box, water bottle and a small picnic sheet","Check the notice for snack rules"]],
+ vi:["Dã ngoại","Cả lớp đi chơi ở công viên hoặc nơi khác. Hôm đó không có bữa trưa ở trường nên con mang cơm hộp.",["Chuẩn bị cơm hộp, bình nước và tấm trải ngồi","Xem thông báo về quy định bánh kẹo mang theo"]],
+ ne:["शैक्षिक घुमघाम","कक्षा मिलेर पार्क जस्ता ठाउँ घुम्न जान्छ। त्यस दिन विद्यालयको खाना हुँदैन, त्यसैले घरबाट खाना लैजानुपर्छ।",["खाना, पानीको बोतल र बस्ने सिट पठाउनुहोस्","मिठाई लैजाने नियम सूचनामा हेर्नुहोस्"]]},
+{id:"renrakucho",c:"contact",ja:"連絡帳",y:"れんらくちょう",r:"renrakuchō",p:"📓",
+ ja_:["先生と 家の 人の ノート","子どもが 毎日、次の 日の 持ち物と 宿題を 書きます。保護者と 先生が メッセージを 書く ことも できます。",["毎日 見ます","見たら サインか はんこを します","先生に 伝えたい ことを 書いても いいです"]],
+ en:["Communication notebook","Each day your child writes tomorrow's homework and things to bring. Parents and teachers can also write messages to each other in it.",["Read it every day","Sign or stamp it after reading","You can write a note to the teacher here"]],
+ vi:["Sổ liên lạc","Mỗi ngày con ghi bài tập và đồ cần mang cho ngày hôm sau. Phụ huynh và giáo viên cũng có thể viết lời nhắn cho nhau.",["Xem sổ mỗi ngày","Ký tên hoặc đóng dấu sau khi xem","Có thể viết lời nhắn cho giáo viên vào sổ"]],
+ ne:["सम्पर्क कापी","बच्चाले हरेक दिन भोलिको गृहकार्य र ल्याउने सामान लेख्छ। अभिभावक र शिक्षकले एकअर्कालाई सन्देश लेख्न पनि सक्छन्।",["हरेक दिन हेर्नुहोस्","हेरेपछि सही वा छाप लगाउनुहोस्","शिक्षकलाई भन्नुपर्ने कुरा यसमा लेख्न सकिन्छ"]]},
+{id:"otayori",c:"contact",ja:"お便り",y:"おたより",r:"otayori",p:"📄",
+ ja_:["学校からの お知らせの 紙","行事、持ち物、お金の ことが 書いて あります。子どもが かばんに 入れて 持って 帰ります。",["毎日 かばんの 中を 見ます","「提出」「〆切」と 書いて ある 紙は、日にちまでに 出します","わからない ときは 先生に 見せて 聞きます"]],
+ en:["School notices","Paper letters from the school about events, things to bring and payments. Your child brings them home in the school bag.",["Check the school bag every day","Papers marked 提出 (submit) or 〆切 (deadline) must be returned by that date","If you cannot read one, show it to the teacher and ask"]],
+ vi:["Thông báo của trường","Giấy thông báo về sự kiện, đồ cần mang và các khoản tiền. Con để trong cặp mang về nhà.",["Kiểm tra cặp của con mỗi ngày","Giấy có chữ 提出 (nộp) hoặc 〆切 (hạn chót) phải nộp lại đúng hạn","Nếu không đọc được, hãy đưa cho giáo viên xem và hỏi"]],
+ ne:["विद्यालयको सूचना पत्र","कार्यक्रम, ल्याउने सामान र पैसाबारे विद्यालयले पठाउने कागज। बच्चाले झोलामा हालेर घर ल्याउँछ।",["हरेक दिन झोला जाँच्नुहोस्","提出 (बुझाउने) वा 〆切 (अन्तिम मिति) लेखिएको कागज मितिभित्र बुझाउनुहोस्","नबुझेमा शिक्षकलाई देखाएर सोध्नुहोस्"]]},
+{id:"kesseki",c:"contact",ja:"欠席連絡",y:"けっせきれんらく",r:"kesseki renraku",p:"🤒",
+ ja_:["休む ときの れんらく","学校を 休む ときは、朝 かならず 学校に 知らせます。れんらくが ないと、学校が 心配して 電話を します。",["朝の きまった 時間までに 知らせます","方法（アプリ・電話・連絡帳）は 学校に よって ちがいます"]],
+ en:["Reporting an absence","If your child will be absent, you must tell the school that morning. Without notice, the school will worry and call you.",["Tell the school before the set time in the morning","The method (app, phone or notebook) depends on the school"]],
+ vi:["Báo nghỉ học","Khi con nghỉ học, phải báo cho trường vào buổi sáng. Nếu không báo, trường sẽ lo lắng và gọi điện cho bạn.",["Báo trước giờ quy định buổi sáng","Cách báo (ứng dụng, điện thoại, sổ liên lạc) tùy theo từng trường"]],
+ ne:["बिदाको खबर","बच्चा विद्यालय नजाने भए बिहानै विद्यालयलाई खबर गर्नैपर्छ। खबर नभए विद्यालयले चिन्ता गरेर फोन गर्छ।",["बिहान तोकिएको समयभित्र खबर गर्नुहोस्","तरिका (एप, फोन, सम्पर्क कापी) विद्यालयअनुसार फरक हुन्छ"]]},
+{id:"shukin",c:"contact",ja:"集金",y:"しゅうきん",r:"shūkin",p:"💴",
+ ja_:["学校に はらう お金","給食、教材（べんきょうで 使う もの）、旅行などの お金です。銀行の 口座から 引かれる ことが 多いです。",["口座の 手続きの 紙を 出します","引かれる 日の 前に、口座に お金を 入れます"]],
+ en:["School payments","Fees for lunch, learning materials, trips and so on. They are usually taken automatically from your bank account.",["Submit the bank transfer form","Make sure there is enough money in the account before the payment date"]],
+ vi:["Các khoản thu của trường","Tiền ăn trưa, tài liệu học tập, du lịch... Thường được trừ tự động từ tài khoản ngân hàng.",["Nộp giấy đăng ký trừ tiền qua tài khoản","Nạp đủ tiền vào tài khoản trước ngày trừ tiền"]],
+ ne:["विद्यालयलाई तिर्ने पैसा","खाना, शैक्षिक सामग्री, भ्रमण आदिको शुल्क। प्रायः बैंक खाताबाट आफैँ काटिन्छ।",["बैंक खाताको फारम बुझाउनुहोस्","पैसा काटिने दिनअघि खातामा पुग्दो रकम राख्नुहोस्"]]},
+{id:"enjo",c:"contact",ja:"就学援助",y:"しゅうがくえんじょ",r:"shūgaku enjo",p:"🤝",
+ ja_:["学校の お金を たすける 制度","お金が たいへんな 家庭に、市が 学用品、給食、制服などの お金を たすけます。申し込みが ひつようです。",["学校か 市役所に 相談します","申し込みの 紙を 出します"]],
+ en:["School expense aid","For families with financial difficulty, the city helps pay for school supplies, lunch, uniforms and more. You need to apply.",["Ask the school or city hall","Submit the application form"]],
+ vi:["Hỗ trợ chi phí học tập","Thành phố hỗ trợ tiền đồ dùng học tập, bữa trưa, đồng phục... cho gia đình khó khăn về kinh tế. Cần nộp đơn đăng ký.",["Hỏi nhà trường hoặc tòa thị chính","Nộp đơn đăng ký"]],
+ ne:["शिक्षा खर्च सहयोग","आर्थिक रूपमा गाह्रो परिवारलाई नगरले शैक्षिक सामग्री, खाना, पोसाक आदिको खर्चमा सहयोग गर्छ। आवेदन दिनुपर्छ।",["विद्यालय वा नगर कार्यालयमा सोध्नुहोस्","आवेदन फारम बुझाउनुहोस्"]]},
+{id:"pta",c:"contact",ja:"PTA",y:"ピーティーエー",r:"PTA",p:"👪",
+ ja_:["保護者と 先生の 会","保護者と 先生が、子どもの ために いっしょに 活動する 会です。1年に 何回か、係の 仕事が ある ことが あります。",["入る か どうかの 紙が 来ます","日本語が 心配な ときは、できる ことを 先生や 役員に 相談します"]],
+ en:["Parent–teacher association","A group where parents and teachers work together for the children. You may be asked to help with a task a few times a year.",["You will receive a membership form","If Japanese is a worry, talk with the teacher or PTA officers about what you can do"]],
+ vi:["Hội phụ huynh và giáo viên","Tổ chức để phụ huynh và giáo viên cùng hoạt động vì học sinh. Mỗi năm có thể được nhờ làm vài việc.",["Bạn sẽ nhận được giấy đăng ký tham gia","Nếu lo về tiếng Nhật, hãy trao đổi với giáo viên hoặc ban điều hành về việc bạn có thể làm"]],
+ ne:["अभिभावक–शिक्षक संघ","बच्चाहरूका लागि अभिभावक र शिक्षक मिलेर काम गर्ने समूह। वर्षमा केही पटक काममा सहयोग गर्न भनिन सक्छ।",["सदस्यताको फारम आउँछ","जापानी भाषाको चिन्ता भए आफूले गर्न सक्ने कामबारे शिक्षक वा पदाधिकारीसँग कुरा गर्नुहोस्"]]},
+{id:"furikae",c:"contact",ja:"振替休日",y:"ふりかえきゅうじつ",r:"furikae kyūjitsu",p:"📅",
+ ja_:["かわりの 休みの 日","土曜日や 日曜日に 行事（運動会など）が あると、次の 月曜日などが 休みに なります。",["年間行事予定（1年の 予定の 紙）で 日を たしかめます"]],
+ en:["Substitute holiday","When an event such as sports day is held on a weekend, school is closed on a weekday instead, often the following Monday.",["Check the dates on the yearly school calendar"]],
+ vi:["Ngày nghỉ bù","Khi có sự kiện (như hội thao) vào thứ Bảy hoặc Chủ nhật, trường sẽ nghỉ bù vào ngày thường, thường là thứ Hai tuần sau.",["Xem ngày nghỉ trong lịch hoạt động cả năm của trường"]],
+ ne:["सट्टा बिदा","शनिबार वा आइतबार कार्यक्रम (जस्तै खेलकुद दिवस) भएमा त्यसको सट्टा अर्को सोमबार जस्ता दिन बिदा हुन्छ।",["विद्यालयको वार्षिक तालिकामा मिति हेर्नुहोस्"]]}
+];
+
+var REASONS=[
+ {jp:"熱が あります。",ja:"熱が あります",en:"Fever",vi:"Bị sốt",ne:"ज्वरो आएको छ"},
+ {jp:"おなかが 痛いです。",ja:"おなかが 痛いです",en:"Stomachache",vi:"Đau bụng",ne:"पेट दुखेको छ"},
+ {jp:"病院に 行きます。",ja:"病院に 行きます",en:"Going to the hospital",vi:"Đi bệnh viện",ne:"अस्पताल जाने"},
+ {jp:"家の 用事です。",ja:"家の 用事です",en:"Family matter",vi:"Việc gia đình",ne:"घरको काम"}
+];
+var PHRASES=[
+ {id:"absent",jp:"今日は 学校を 休みます。",reasons:true,ja:"今日は 学校を 休みます",en:"My child will be absent today",vi:"Hôm nay con tôi nghỉ học",ne:"आज मेरो बच्चा विद्यालय आउँदैन"},
+ {id:"late",jp:"今日は 遅れて 行きます。",ja:"今日は おくれて 行きます",en:"My child will be late today",vi:"Hôm nay con tôi đến muộn",ne:"आज मेरो बच्चा ढिलो आउँछ"},
+ {id:"what",jp:"これは 何ですか。何を すれば いいですか。",ja:"これは 何ですか。何を すれば いいですか",en:"What is this? What should I do?",vi:"Đây là gì? Tôi cần làm gì?",ne:"यो के हो? मैले के गर्नुपर्छ?"},
+ {id:"when",jp:"いつまでに 必要ですか。",ja:"いつまでに いりますか",en:"By when is it needed?",vi:"Cần trước ngày nào?",ne:"कहिलेसम्म चाहिन्छ?"},
+ {id:"where",jp:"どこで 買えますか。いくらですか。",ja:"どこで 買えますか。いくらですか",en:"Where can I buy it? How much is it?",vi:"Mua ở đâu? Giá bao nhiêu?",ne:"कहाँ किन्न पाइन्छ? कति पर्छ?"},
+ {id:"easy",jp:"日本語が まだ よく わかりません。やさしい 日本語で、ゆっくり 話して ください。",ja:"やさしい 日本語で、ゆっくり 話して ください",en:"I don't understand Japanese well yet. Please speak slowly in simple Japanese.",vi:"Tôi chưa hiểu tiếng Nhật nhiều. Xin hãy nói chậm bằng tiếng Nhật đơn giản.",ne:"म अझै जापानी राम्ररी बुझ्दिनँ। कृपया सजिलो जापानीमा बिस्तारै बोल्नुहोस्।"},
+ {id:"food",jp:"子どもが 食べられない ものが あります。給食に ついて 相談したいです。",ja:"食べられない ものが あります。給食の 相談を したいです",en:"There are foods my child cannot eat. I would like to talk about school lunch.",vi:"Con tôi có món không ăn được. Tôi muốn trao đổi về bữa trưa ở trường.",ne:"मेरो बच्चाले खान नहुने खानेकुरा छन्। विद्यालयको खानाबारे कुरा गर्न चाहन्छु।"},
+ {id:"letter",jp:"この お便りの 大事な ところを 教えて ください。",ja:"この おたよりの 大事な ところを 教えて ください",en:"Please tell me the important points of this notice.",vi:"Xin cho tôi biết những điểm quan trọng trong thông báo này.",ne:"कृपया यो सूचनाको मुख्य कुरा बताइदिनुहोस्।"},
+ {id:"aid",jp:"就学援助に ついて 教えて ください。",ja:"就学援助に ついて 教えて ください",en:"Please tell me about school expense aid.",vi:"Xin cho tôi biết về hỗ trợ chi phí học tập.",ne:"कृपया शिक्षा खर्च सहयोगबारे बताइदिनुहोस्।"}
+];
+
+/* ---------- Tagalog, Chinese, Indonesian, Korean (merged into the tables above) ---------- */
+var UX={
+ sub:{tl:"Mga salita sa schoolg Hapon, ipinaliwanag para sa mga magulang na mula sa ibang bansa",zh:"为外国家长讲解日本学校的常用词",id:"Kata-kata sekolah Jepang, dijelaskan untuk orang tua dari luar negeri",ko:"외국에서 온 보호자를 위한 일본 학교 용어 설명"},
+ words:{tl:"Mga salita",zh:"词语",id:"Kata",ko:"단어"},
+ teacher:{tl:"Ipakita sa teacher",zh:"给老师看",id:"Tunjukkan ke guru",ko:"선생님께 보여주기"},
+ help:{tl:"Tulong",zh:"咨询",id:"Bantuan",ko:"상담"},
+ search:{tl:"Maghanap (hal. uwagutsu, sapatos)",zh:"搜索（例：uwagutsu、鞋）",id:"Cari (mis. uwagutsu, sepatu)",ko:"검색 (예: uwagutsu, 실내화)"},
+ all:{tl:"Lahat",zh:"全部",id:"Semua",ko:"전체"},
+ items:{tl:"Mga dadalhin",zh:"要带的东西",id:"Barang bawaan",ko:"준비물"},
+ daily:{tl:"Araw-araw",zh:"每天的事",id:"Sehari-hari",ko:"매일"},
+ events:{tl:"Mga event",zh:"活动",id:"Acara",ko:"행사"},
+ contact:{tl:"Abiso at bayarin",zh:"通知与费用",id:"Pemberitahuan & biaya",ko:"연락·비용"},
+ todo:{tl:"Mga dapat gawin",zh:"要做的事",id:"Yang perlu dilakukan",ko:"해야 할 일"},
+ listen:{tl:"Pakinggan",zh:"听发音",id:"Dengarkan",ko:"듣기"},
+ ask:{tl:"Itanong ito sa teacher",zh:"向老师询问这个词",id:"Tanyakan ini ke guru",ko:"이 단어를 선생님께 물어보기"},
+ varies:{tl:"Maaaring iba-iba sa bawat school. Kung hindi ka sigurado, magtanong sa teacher.",zh:"各学校的规定可能不同。不清楚时请问老师。",id:"Aturan bisa berbeda di tiap sekolah. Jika ragu, tanyakan kepada guru.",ko:"학교마다 다를 수 있습니다. 잘 모를 때는 선생님께 물어보세요."},
+ show:{tl:"Ipakita ang screen na ito sa teacher",zh:"请把这个画面给老师看",id:"Tunjukkan layar ini kepada guru",ko:"이 화면을 선생님께 보여주세요"},
+ close:{tl:"Isara",zh:"关闭",id:"Tutup",ko:"닫기"},
+ tIntro:{tl:"Piliin ang gusto mong sabihin. Lalabas ito sa malaking Japanese para ipakita sa teacher.",zh:"请选择想说的话。会用大字日语显示，方便给老师看。",id:"Pilih apa yang ingin Anda sampaikan. Kalimat bahasa Jepang akan tampil besar untuk ditunjukkan kepada guru.",ko:"하고 싶은 말을 고르세요. 선생님께 보여줄 수 있게 일본어가 크게 표시됩니다."},
+ reason:{tl:"Dahilan",zh:"原因",id:"Alasan",ko:"이유"},
+ none:{tl:"Walang nahanap",zh:"没有找到",id:"Tidak ditemukan",ko:"찾을 수 없습니다"},
+ h1:{tl:"Konsultasyon para sa mga dayuhang nakatira sa Kurume City",zh:"久留米市外国人咨询窗口",id:"Layanan konsultasi warga asing Kota Kurume",ko:"구루메시 외국인 상담 창구"},
+ h1b:{tl:"Libreng konsultasyon tungkol sa pamumuhay sa Japan. Lunes hanggang Biyernes, 8:30–17:15 (sarado kapag holiday). City Hall, 6th floor.",zh:"可免费咨询在日本生活中的问题。周一至周五 8:30–17:15（节假日休息）。市政府6楼。",id:"Konsultasi gratis tentang kehidupan di Jepang. Senin–Jumat, 08.30–17.15 (tutup pada hari libur nasional). Balai Kota lantai 6.",ko:"일본 생활에 대해 무료로 상담할 수 있습니다. 월요일~금요일 8:30~17:15 (공휴일 휴무). 시청 6층."},
+ h2:{tl:"Gabay sa pamumuhay mula sa city",zh:"市生活指南",id:"Buku panduan hidup dari kota",ko:"시 생활 가이드북"},
+ h2b:{tl:"Mga proseso, buwis, insurance, basura at iba pa, mababasa sa 8 wika.",zh:"可用8种语言阅读手续、税金、保险、垃圾分类等说明。",id:"Penjelasan prosedur, pajak, asuransi, sampah, dan lainnya dalam 8 bahasa.",ko:"각종 절차, 세금, 보험, 쓰레기 등의 안내를 8개 언어로 볼 수 있습니다."},
+ h2l:{tl:"Buksan ang pahina ng Kurume City",zh:"打开久留米市网页",id:"Buka halaman Kota Kurume",ko:"구루메시 페이지 열기"},
+ h3:{tl:"Kung nahihirapan sa gastusin sa school",zh:"学校费用有困难时",id:"Jika biaya sekolah terasa berat",ko:"학교 비용이 부담될 때"},
+ h3b:{tl:"May tulong na tinatawag na shūgaku enjo. Magtanong sa school o sa city hall.",zh:"有一项名为“就学援助”(shūgaku enjo) 的补助制度。请向学校或市政府咨询。",id:"Ada bantuan bernama shūgaku enjo. Tanyakan ke sekolah atau balai kota.",ko:"‘취학 원조’(shūgaku enjo)라는 지원 제도가 있습니다. 학교나 시청에 문의하세요."},
+ about:{tl:"Prototype pa lang ang app na ito. Hindi ito opisyal na app ng Kurume City. Tsine-check pa ang mga salin.",zh:"本应用为试作版，不是久留米市的官方应用。翻译内容尚在确认中。",id:"Aplikasi ini masih prototipe dan bukan aplikasi resmi Kota Kurume. Terjemahan masih dalam pemeriksaan.",ko:"이 앱은 시험판이며 구루메시 공식 앱이 아닙니다. 번역은 아직 확인 중입니다."}
+};
+var RX=[
+ {tl:"May lagnat po",zh:"发烧",id:"Demam",ko:"열이 있어요"},
+ {tl:"Masakit po ang tiyan",zh:"肚子疼",id:"Sakit perut",ko:"배가 아파요"},
+ {tl:"Pupunta po sa ospital",zh:"去医院",id:"Pergi ke rumah sakit",ko:"병원에 가요"},
+ {tl:"May lakad po ang pamilya",zh:"家里有事",id:"Urusan keluarga",ko:"집안 사정"}
+];
+var PX={
+ absent:{tl:"Absent po ang anak ko ngayong araw",zh:"孩子今天请假",id:"Anak saya tidak masuk hari ini",ko:"오늘 아이가 결석합니다"},
+ late:{tl:"Male-late po ang anak ko ngayong araw",zh:"孩子今天会迟到",id:"Anak saya akan terlambat hari ini",ko:"오늘 아이가 늦게 갑니다"},
+ what:{tl:"Ano po ito? Ano po ang dapat kong gawin?",zh:"这是什么？我需要做什么？",id:"Ini apa? Apa yang harus saya lakukan?",ko:"이것은 무엇인가요? 무엇을 하면 되나요?"},
+ when:{tl:"Hanggang kailan po ito kailangan?",zh:"最晚什么时候需要？",id:"Sampai kapan ini diperlukan?",ko:"언제까지 필요한가요?"},
+ where:{tl:"Saan po ito mabibili? Magkano po?",zh:"在哪里可以买到？多少钱？",id:"Di mana bisa membelinya? Berapa harganya?",ko:"어디에서 살 수 있나요? 얼마인가요?"},
+ easy:{tl:"Hindi pa po ako gaanong nakakaintindi ng Japanese. Pakiusap, magsalita po nang dahan-dahan sa simpleng Japanese.",zh:"我的日语还不太好。请用简单的日语慢慢说。",id:"Saya belum begitu mengerti bahasa Jepang. Mohon bicara pelan-pelan dengan bahasa Jepang yang sederhana.",ko:"아직 일본어를 잘 모릅니다. 쉬운 일본어로 천천히 말씀해 주세요."},
+ food:{tl:"May mga pagkaing hindi puwedeng kainin ng anak ko. Gusto ko pong pag-usapan ang school lunch.",zh:"孩子有不能吃的食物。想商量一下学校午餐的事。",id:"Ada makanan yang tidak boleh dimakan anak saya. Saya ingin berkonsultasi tentang makan siang sekolah.",ko:"아이가 먹지 못하는 음식이 있습니다. 급식에 대해 상담하고 싶습니다."},
+ letter:{tl:"Pakisabi po ang mahahalagang punto ng abisong ito.",zh:"请告诉我这份通知的重点。",id:"Tolong beri tahu saya poin penting dari surat pemberitahuan ini.",ko:"이 안내문의 중요한 내용을 알려 주세요."},
+ aid:{tl:"Pakipaliwanag po ang tungkol sa tulong sa gastusin sa school.",zh:"请告诉我关于就学援助的事。",id:"Tolong jelaskan tentang bantuan biaya sekolah.",ko:"취학 원조에 대해 알려 주세요."}
+};
+var WX={
+uwagutsu:{
+ tl:["Indoor shoes (sapatos na pang-loob)","Hinuhubad ng mga bata ang sapatos na panlabas sa entrance at ito ang isinusuot sa loob ng school. Karaniwang puti.",["Isulat ang pangalan ng anak","Karaniwang iniuuwi tuwing Biyernes. Labhan at ibalik sa Lunes"]],
+ zh:["室内鞋","孩子在学校门口脱下户外鞋，在校内穿这种鞋。一般是白色的。",["写上孩子的名字","一般周五带回家，洗干净后周一带回学校"]],
+ id:["Sepatu dalam ruangan","Anak melepas sepatu luar di pintu masuk dan memakai sepatu ini di dalam sekolah. Biasanya berwarna putih.",["Tulis nama anak pada sepatu","Biasanya dibawa pulang hari Jumat. Cuci dan bawa kembali hari Senin"]],
+ ko:["실내화","학교 입구에서 바깥 신발을 벗고 교내에서는 이 신발을 신습니다. 보통 흰색입니다.",["아이 이름을 씁니다","보통 금요일에 가져옵니다. 빨아서 월요일에 다시 보냅니다"]]},
+randoseru:{
+ tl:["Randoseru (backpack ng elementary)","Matibay na backpack na ginagamit ng mga estudyante sa elementary sa loob ng anim na taon. Sa karamihan ng school, kahit anong kulay ay puwede.",["Bilhin bago magsimulang pumasok ang anak","Maaaring mahal. Puwedeng itanong sa school kung okay ang second-hand o ibang bag"]],
+ zh:["小学生书包","小学生背的结实双肩包，要用六年。大多数学校可以自由选择颜色。",["入学前购买","价格可能较高。可以问学校能否用二手的或其他背包"]],
+ id:["Tas ransel SD","Ransel kokoh yang dipakai murid SD selama enam tahun. Di kebanyakan sekolah, warnanya bebas.",["Beli sebelum anak masuk sekolah","Harganya bisa mahal. Anda boleh bertanya ke sekolah apakah tas bekas atau ransel lain diperbolehkan"]],
+ ko:["초등학생 책가방","초등학생이 6년 동안 메는 튼튼한 가방입니다. 대부분의 학교에서 색은 자유입니다.",["입학 전에 삽니다","비쌀 수 있습니다. 물려받은 것이나 다른 가방도 되는지 학교에 물어봐도 됩니다"]]},
+taisofuku:{
+ tl:["PE uniform","Isinusuot tuwing PE. May sariling PE uniform ang bawat school.",["Bilhin sa tindahang itinuro ng school","Isulat ang pangalan ng anak","Labhan kapag iniuwi"]],
+ zh:["体操服","上体育课时穿。每所学校有指定的款式。",["在学校指定的商店购买","写上孩子的名字","带回家后清洗"]],
+ id:["Baju olahraga","Dipakai saat pelajaran olahraga. Setiap sekolah punya seragam olahraganya sendiri.",["Beli di toko yang ditunjuk sekolah","Tulis nama anak","Cuci setelah dibawa pulang"]],
+ ko:["체육복","체육 시간에 입습니다. 학교마다 정해진 체육복이 있습니다.",["학교가 알려 주는 가게에서 삽니다","아이 이름을 씁니다","가져오면 세탁합니다"]]},
+akashirobo:{
+ tl:["Pula't puting cap","Cap na puwedeng baligtarin, ginagamit sa PE at sports day. Binabaligtad ito para makita kung pula o puti ang team ng bata.",["Isulat ang pangalan ng anak"]],
+ zh:["红白帽","体育课和运动会时戴的帽子，可以翻面换颜色，用来区分队伍。",["写上孩子的名字"]],
+ id:["Topi merah-putih","Topi bolak-balik untuk pelajaran olahraga dan hari olahraga. Dibalik untuk menunjukkan warna tim.",["Tulis nama anak pada topi"]],
+ ko:["홍백 모자","체육 시간과 운동회 때 쓰는 모자입니다. 뒤집으면 색이 바뀌어 팀을 나눌 때 씁니다.",["아이 이름을 씁니다"]]},
+kyushokugi:{
+ tl:["Puting damit para sa lunch duty","Puting damit at cap na isinusuot ng mga batang naka-duty sa pagse-serve ng school lunch. Sa school ito at salitan ang mga bata sa paggamit.",["Kapag iniuwi tuwing Biyernes, labhan","Plantsahin at ibalik sa school sa Lunes"]],
+ zh:["配餐服","轮到分发午餐的孩子穿的白色罩衣和帽子。属于学校，孩子们轮流使用。",["周五带回家后请清洗","熨平后周一还给学校"]],
+ id:["Baju petugas makan siang","Baju dan topi putih untuk anak yang bertugas membagikan makan siang. Milik sekolah dan dipakai bergiliran.",["Jika dibawa pulang hari Jumat, cuci","Setrika dan kembalikan ke sekolah hari Senin"]],
+ ko:["급식복","급식 당번인 아이가 입는 흰 옷과 모자입니다. 학교 물건이며 돌아가면서 사용합니다.",["금요일에 가져오면 세탁합니다","다림질해서 월요일에 학교에 돌려줍니다"]]},
+suito:{
+ tl:["Water bottle","Nagdadala ang mga bata ng tsaa o tubig araw-araw. Sa karamihan ng school, bawal ang juice.",["Lagyan ng tubig o tsaa","Isulat ang pangalan ng anak"]],
+ zh:["水壶","每天装茶或水带到学校。大多数学校不允许带果汁。",["装水或茶","写上孩子的名字"]],
+ id:["Botol minum","Anak membawa teh atau air putih setiap hari. Kebanyakan sekolah tidak mengizinkan jus.",["Isi dengan air putih atau teh","Tulis nama anak pada botol"]],
+ ko:["물통","매일 차나 물을 담아 가져갑니다. 주스는 안 되는 학교가 많습니다.",["물이나 차를 담습니다","아이 이름을 씁니다"]]},
+zokin:{
+ tl:["Basahan (panlinis)","Telang ginagamit ng mga bata sa paglilinis ng school. Kadalasang hinihingi ang isa o dalawa tuwing Abril.",["Mabibili sa 100-yen shop, o puwedeng tahiin mula sa lumang tuwalya"]],
+ zh:["抹布","孩子打扫学校时用的布。学校常在4月要求带一两块。",["可以在百元店购买，也可以用旧毛巾缝制"]],
+ id:["Kain lap","Kain yang dipakai anak saat membersihkan sekolah. Sekolah sering meminta satu atau dua lembar pada bulan April.",["Bisa dibeli di toko 100 yen atau dijahit dari handuk bekas"]],
+ ko:["걸레","아이들이 학교를 청소할 때 쓰는 천입니다. 4월에 한두 장 가져오라고 하는 경우가 많습니다.",["100엔 숍에서 살 수 있고, 헌 수건으로 만들어도 됩니다"]]},
+shuji:{
+ tl:["Calligraphy set (shūji)","Set ng brush, tinta at lalagyan ng tinta para sa calligraphy class. Ginagamit mula Grade 3.",["Magpapadala ang school ng order form","Puwede ka ring bumili mismo sa tindahan"]],
+ zh:["书法用具","包括毛笔、墨汁、砚台的一套用具，小学三年级开始使用。",["学校会发订购单","也可以自己在商店购买"]],
+ id:["Perlengkapan kaligrafi","Satu set kuas, tinta, dan batu tinta untuk pelajaran menulis, dipakai mulai kelas 3 SD.",["Sekolah akan mengirim formulir pemesanan","Anda juga boleh membeli sendiri di toko"]],
+ ko:["서예 도구","붓, 먹물, 벼루 세트입니다. 초등학교 3학년부터 사용합니다.",["학교에서 신청서를 보내 줍니다","직접 가게에서 사도 됩니다"]]},
+seifuku:{
+ tl:["School uniform","Naka-uniform ang mga estudyante sa junior high. May ilang elementary school din na may uniform.",["Ipapaliwanag sa orientation kung paano bumili","Kung mabigat ang gastos, magtanong tungkol sa tulong sa gastusin (shūgaku enjo)"]],
+ zh:["校服","初中生要穿校服。有些小学也有校服。",["入学说明会上会介绍购买方法","费用有困难时，可咨询就学援助 (shūgaku enjo)"]],
+ id:["Seragam sekolah","Murid SMP memakai seragam. Beberapa SD juga punya seragam.",["Cara membelinya dijelaskan saat orientasi masuk sekolah","Jika biayanya berat, tanyakan tentang bantuan biaya sekolah (shūgaku enjo)"]],
+ ko:["교복","중학교에서는 교복을 입습니다. 교복이 있는 초등학교도 있습니다.",["입학 설명회에서 구입 방법을 안내합니다","비용이 부담되면 취학 원조(shūgaku enjo)를 상담하세요"]]},
+kyushoku:{
+ tl:["School lunch (kyūshoku)","Pare-parehong lunch ang kinakain ng lahat nang sabay-sabay sa classroom. May bayad kada buwan.",["Sabihin sa teacher kung may allergy ang anak o may pagkaing bawal dahil sa relihiyon","Nakasulat sa buwanang menu (kondate-hyō) ang pagkain sa bawat araw"]],
+ zh:["学校午餐","全班在教室里一起吃同样的午餐。需要每月交费。",["如有过敏或因宗教原因不能吃的食物，请告诉老师","每月的菜单表 (kondate-hyō) 上写有每天的菜式"]],
+ id:["Makan siang sekolah","Semua murid makan siang yang sama bersama-sama di kelas. Ada biaya bulanan.",["Beri tahu guru jika anak punya alergi atau makanan yang tidak boleh dimakan karena alasan agama","Daftar menu bulanan (kondate-hyō) menunjukkan makanan setiap hari"]],
+ ko:["급식","모두 교실에서 같은 점심을 함께 먹습니다. 매달 급식비가 있습니다.",["알레르기나 종교 때문에 못 먹는 음식이 있으면 선생님께 알립니다","월간 식단표(kondate-hyō)에서 매일의 메뉴를 볼 수 있습니다"]]},
+soji:{
+ tl:["Oras ng paglilinis","Sa mga school sa Japan, ang mga bata mismo ang naglilinis ng classroom at hallway araw-araw. Bahagi ito ng buhay sa school, hindi parusa.",["Walang kailangang ihanda. Minsan humihingi ang school ng basahan"]],
+ zh:["打扫时间","在日本的学校，孩子们每天自己打扫教室和走廊。这是学校生活的一部分，不是惩罚。",["没有特别要准备的。有时学校会要求带抹布"]],
+ id:["Waktu bersih-bersih","Di sekolah Jepang, anak-anak membersihkan kelas dan lorong setiap hari. Ini bagian dari kehidupan sekolah, bukan hukuman.",["Tidak ada persiapan khusus. Kadang sekolah meminta kain lap"]],
+ ko:["청소 시간","일본 학교에서는 아이들이 매일 교실과 복도를 청소합니다. 벌이 아니라 학교생활의 일부입니다.",["특별히 준비할 것은 없습니다. 걸레가 필요할 때가 있습니다"]]},
+shukudai:{
+ tl:["Homework","Halos araw-araw may homework. Sa pagbabasa nang malakas (ondoku), pakikinggan ng kapamilya ang bata at pipirma sa card.",["I-check kung nagawa na","Pirmahan ang reading card. Okay lang kahit hindi mo naiintindihan ang Japanese, basta pinakinggan mo"]],
+ zh:["家庭作业","几乎每天都有。朗读作业 (ondoku) 需要家人听孩子读，然后在卡片上签名。",["检查是否完成","在朗读卡上签名。即使听不懂日语，听孩子读就可以了"]],
+ id:["Pekerjaan rumah","Diberikan hampir setiap hari. Untuk tugas membaca nyaring (ondoku), anggota keluarga mendengarkan lalu menandatangani kartu.",["Periksa apakah sudah dikerjakan","Tanda tangani kartu membaca. Cukup dengarkan saja, meski Anda tidak mengerti bahasa Jepang"]],
+ ko:["숙제","거의 매일 있습니다. 소리 내어 읽기(ondoku) 숙제는 가족이 듣고 카드에 서명합니다.",["했는지 확인합니다","읽기 카드에 서명합니다. 일본어를 몰라도 들어 주기만 하면 됩니다"]]},
+tokohan:{
+ tl:["Grupong sabay-sabay naglalakad papasok","Nagtitipon ang mga batang magkakalapit ang bahay at sabay-sabay na naglalakad papunta sa school. Hindi lahat ng school ay mayroon nito.",["Itanong kung saan at anong oras magkikita-kita","Kapag a-absent ang anak, sabihan din ang grupo"]],
+ zh:["上学小组","住得近的孩子集合后一起步行上学。不是所有学校都有。",["问清集合地点和时间","孩子请假时，也要告诉小组的人"]],
+ id:["Kelompok berangkat sekolah","Anak-anak yang tinggal berdekatan berkumpul dan berjalan kaki bersama ke sekolah. Tidak semua sekolah memilikinya.",["Tanyakan tempat dan waktu berkumpul","Jika anak tidak masuk, beri tahu kelompoknya juga"]],
+ ko:["등교반","가까이 사는 아이들이 모여 함께 걸어서 학교에 갑니다. 없는 학교도 있습니다.",["모이는 장소와 시간을 물어봅니다","결석할 때는 등교반에도 알립니다"]]},
+kimei:{
+ tl:["Paglalagay ng pangalan sa gamit","Sa mga school sa Japan, nilalagyan ng pangalan ng bata ang lahat ng gamit, kahit bawat lapis.",["Isulat ang pangalan sa hiragana o katakana","Mas madali kung gagamit ng name sticker o name stamp"]],
+ zh:["写名字","在日本的学校，所有物品都要写上孩子的名字，连每支铅笔都要写。",["用平假名或片假名写","使用姓名贴或姓名印章会更方便"]],
+ id:["Memberi nama pada barang","Di sekolah Jepang, semua barang diberi nama anak, bahkan setiap pensil.",["Tulis nama dengan hiragana atau katakana","Stiker nama atau stempel nama akan memudahkan"]],
+ ko:["이름 쓰기","일본 학교에서는 연필 한 자루까지 모든 물건에 아이 이름을 씁니다.",["히라가나나 가타카나로 씁니다","이름 스티커나 이름 도장을 쓰면 편합니다"]]},
+setsumeikai:{
+ tl:["Orientation bago pumasok sa school","Meeting para sa mga magulang bago magsimula ang pasukan, bandang Enero–Pebrero. Dito ipapaliwanag ang mga dapat ihanda.",["Siguraduhing dumalo","Kung kailangan mo ng interpreter, sabihin nang maaga sa school"]],
+ zh:["入学说明会","入学前（1月至2月左右）面向家长的说明会。可以了解需要准备的东西。",["请务必参加","需要翻译时，请提前告诉学校"]],
+ id:["Orientasi sebelum masuk sekolah","Pertemuan untuk orang tua sebelum anak masuk sekolah, sekitar Januari–Februari. Anda akan tahu apa saja yang perlu disiapkan.",["Mohon hadir","Jika perlu penerjemah, beri tahu sekolah sebelumnya"]],
+ ko:["입학 설명회","입학 전(1~2월경)에 보호자를 대상으로 하는 설명회입니다. 준비할 것을 알 수 있습니다.",["꼭 참석합니다","통역이 필요하면 미리 학교에 알립니다"]]},
+nyugakushiki:{
+ tl:["Entrance ceremony (seremonya sa unang pagpasok)","Ginaganap tuwing Abril para i-welcome ang mga bagong estudyante. Dumadalo rin ang mga magulang at karaniwang naka-pormal.",["Kasama ng anak ang magulang","Magdala ng sarili mong indoor slippers"]],
+ zh:["入学典礼","4月举行的欢迎新生的典礼。家长也一起参加，多数人穿正式服装。",["家长陪孩子一起参加","请自带室内拖鞋"]],
+ id:["Upacara masuk sekolah","Diadakan bulan April untuk menyambut murid baru. Orang tua ikut hadir dan kebanyakan berpakaian formal.",["Orang tua hadir bersama anak","Bawa sandal dalam ruangan untuk diri sendiri"]],
+ ko:["입학식","4월에 신입생을 환영하는 식입니다. 보호자도 함께 가며 정장을 입는 사람이 많습니다.",["보호자도 함께 갑니다","보호자용 실내 슬리퍼를 가져갑니다"]]},
+sankan:{
+ tl:["Open class (araw na puwedeng manood ang magulang)","Pumapasok ang mga magulang sa classroom para panoorin ang klase ng anak. Ilang beses ito sa isang taon.",["Pumunta kung kaya. Okay lang kung hindi makakapunta","Magdala ng indoor slippers"]],
+ zh:["公开课","家长进教室观看孩子上课。一年有几次。",["能去就去，去不了也没关系","请自带室内拖鞋"]],
+ id:["Hari kunjungan kelas","Orang tua masuk ke kelas dan melihat anak belajar. Diadakan beberapa kali setahun.",["Datanglah jika bisa. Tidak apa-apa jika tidak bisa","Bawa sandal dalam ruangan"]],
+ ko:["수업 참관","보호자가 교실에 들어가 아이의 수업을 봅니다. 1년에 몇 번 있습니다.",["갈 수 있으면 갑니다. 못 가도 괜찮습니다","실내 슬리퍼를 가져갑니다"]]},
+kateihomon:{
+ tl:["Home visit ng teacher","Bandang Abril–Mayo, pumupunta ang homeroom teacher sa bahay at nakikipag-usap nang mga 10 minuto, kadalasan sa may pintuan lang.",["Isulat sa form ang mga araw na puwede ka","Hindi kailangang maghanda ng tsaa o meryenda"]],
+ zh:["家访","4月至5月左右，班主任到家里来谈大约10分钟，多数只在门口交谈。",["在表格上填写方便的日期并交回","不需要准备茶和点心"]],
+ id:["Kunjungan guru ke rumah","Sekitar April–Mei, wali kelas datang ke rumah dan berbicara sekitar 10 menit, sering kali hanya di depan pintu.",["Isi formulir dengan hari yang cocok untuk Anda","Tidak perlu menyuguhkan teh atau camilan"]],
+ ko:["가정 방문","4~5월경 담임 선생님이 집에 와서 10분 정도 이야기합니다. 현관에서 이야기하는 경우가 많습니다.",["편한 날짜를 종이에 써서 냅니다","차나 과자는 준비하지 않아도 됩니다"]]},
+kondan:{
+ tl:["One-on-one na meeting sa teacher","Pag-uusap ninyong dalawa ng teacher tungkol sa kalagayan ng anak sa school. Sa junior high, kasama rin ang estudyante (sansha mendan).",["Ibalik ang form na may araw at oras na gusto mo","Ilista ang mga gusto mong itanong"]],
+ zh:["个别面谈","与老师单独谈孩子在学校的情况。初中时学生也一起参加（三方面谈 sansha mendan）。",["交回填有希望日期和时间的表格","把想问的事记下来"]],
+ id:["Pertemuan orang tua dan guru","Pembicaraan empat mata dengan guru tentang keadaan anak di sekolah. Di SMP, murid juga ikut (sansha mendan).",["Kembalikan formulir berisi hari dan jam yang Anda inginkan","Catat hal yang ingin ditanyakan"]],
+ ko:["개인 면담","선생님과 한 명씩 아이의 학교생활에 대해 이야기합니다. 중학교에서는 학생도 함께합니다(삼자 면담 sansha mendan).",["희망 날짜와 시간을 적은 종이를 냅니다","묻고 싶은 것을 메모해 갑니다"]]},
+undokai:{
+ tl:["Sports day","Tumatakbo at sumasayaw ang mga bata habang nanonood ang pamilya. Kadalasang ginaganap tuwing Sabado o Linggo.",["Tingnan sa abiso kung kailangan ng baon","Naka-PE uniform at pula't puting cap ang anak"]],
+ zh:["运动会","孩子们赛跑、跳舞，家人来观看。多在周六或周日举行。",["看通知确认是否需要带便当","孩子穿体操服、戴红白帽"]],
+ id:["Hari olahraga","Anak-anak berlomba lari dan menari sementara keluarga menonton. Sering diadakan hari Sabtu atau Minggu.",["Lihat surat pemberitahuan apakah perlu membawa bekal","Anak memakai baju olahraga dan topi merah-putih"]],
+ ko:["운동회","아이들이 달리기와 춤을 하고 가족이 보러 갑니다. 토요일이나 일요일에 하는 경우가 많습니다.",["도시락이 필요한지 안내문에서 확인합니다","체육복과 홍백 모자를 착용합니다"]]},
+ensoku:{
+ tl:["Field trip (ensoku)","Pumupunta ang buong klase sa park o katulad na lugar. Walang school lunch sa araw na iyon kaya magbabaon ang bata.",["Pabaunan ng pagkain, water bottle at maliit na sapin na mauupuan","Tingnan sa abiso ang rules tungkol sa meryenda"]],
+ zh:["远足","全班一起去公园等地方。当天没有学校午餐，所以要带便当。",["准备便当、水壶和野餐垫","看通知了解带零食的规定"]],
+ id:["Darmawisata","Satu kelas pergi ke taman atau tempat sejenis. Hari itu tidak ada makan siang sekolah, jadi anak membawa bekal.",["Siapkan bekal, botol minum, dan alas duduk kecil","Lihat surat pemberitahuan untuk aturan camilan"]],
+ ko:["소풍","반 전체가 공원 등으로 나갑니다. 그날은 급식이 없어서 도시락을 가져갑니다.",["도시락, 물통, 돗자리를 챙겨 줍니다","간식 규칙을 안내문에서 확인합니다"]]},
+renrakucho:{
+ tl:["Communication notebook (renrakuchō)","Araw-araw, isinusulat dito ng anak ang homework at mga dadalhin kinabukasan. Puwede ring magsulatan ng mensahe ang magulang at teacher dito.",["Basahin araw-araw","Pirmahan o tatakan pagkatapos basahin","Puwede kang magsulat ng mensahe sa teacher dito"]],
+ zh:["联络本","孩子每天写下第二天的作业和要带的东西。家长和老师也可以在上面互相留言。",["每天查看","看完后签名或盖章","有事想告诉老师时可以写在上面"]],
+ id:["Buku penghubung","Setiap hari anak menulis PR dan barang yang harus dibawa besok. Orang tua dan guru juga bisa saling menulis pesan di sini.",["Baca setiap hari","Beri tanda tangan atau cap setelah membaca","Anda boleh menulis pesan untuk guru di sini"]],
+ ko:["알림장","아이가 매일 다음 날 준비물과 숙제를 적습니다. 보호자와 선생님이 서로 메시지를 쓸 수도 있습니다.",["매일 확인합니다","본 뒤 서명하거나 도장을 찍습니다","선생님께 전할 말을 써도 됩니다"]]},
+otayori:{
+ tl:["Mga sulat at abiso mula sa school","Mga papel mula sa school tungkol sa mga event, mga dadalhin at mga bayarin. Iniuuwi ito ng anak sa loob ng bag.",["I-check ang bag araw-araw","Ang papel na may nakasulat na 提出 (ipapasa) o 〆切 (deadline) ay kailangang ibalik bago ang petsang iyon","Kung hindi mo mabasa, ipakita sa teacher at magtanong"]],
+ zh:["学校通知","学校发的纸质通知，内容是活动、要带的东西和费用。孩子放在书包里带回家。",["每天检查书包","写有“提出”（提交）或“〆切”（截止日期）的要在期限前交回","看不懂时，拿给老师看并询问"]],
+ id:["Surat pemberitahuan sekolah","Surat dari sekolah tentang acara, barang bawaan, dan pembayaran. Anak membawanya pulang di dalam tas.",["Periksa tas anak setiap hari","Surat bertanda 提出 (dikumpulkan) atau 〆切 (batas waktu) harus dikembalikan sebelum tanggalnya","Jika tidak bisa membacanya, tunjukkan ke guru dan bertanyalah"]],
+ ko:["가정통신문","행사, 준비물, 비용에 대한 학교 안내문입니다. 아이가 가방에 넣어 가져옵니다.",["매일 가방 안을 확인합니다","提出(제출)나 〆切(마감)라고 쓰인 종이는 날짜까지 냅니다","모를 때는 선생님께 보여 주고 물어봅니다"]]},
+kesseki:{
+ tl:["Pagpapaalam kapag a-absent","Kapag a-absent ang anak, kailangang ipaalam sa school sa umaga ng araw na iyon. Kung walang abiso, mag-aalala ang school at tatawagan ka.",["Ipaalam sa school bago ang takdang oras sa umaga","Depende sa school ang paraan (app, telepono o notebook)"]],
+ zh:["请假联系","孩子不去学校时，必须在当天早上通知学校。没有联系的话，学校会担心并打电话来。",["在早上规定的时间之前通知","联系方式（应用、电话、联络本）因学校而异"]],
+ id:["Pemberitahuan tidak masuk","Jika anak tidak masuk, Anda harus memberi tahu sekolah pagi itu. Tanpa kabar, sekolah akan khawatir dan menelepon Anda.",["Beri tahu sekolah sebelum jam yang ditentukan di pagi hari","Caranya (aplikasi, telepon, atau buku penghubung) tergantung sekolah"]],
+ ko:["결석 연락","학교를 쉴 때는 그날 아침에 반드시 학교에 알립니다. 연락이 없으면 학교에서 걱정해서 전화를 합니다.",["아침 정해진 시간까지 알립니다","방법(앱, 전화, 알림장)은 학교마다 다릅니다"]]},
+shukin:{
+ tl:["Mga bayarin sa school","Bayad sa school lunch, mga gamit sa pag-aaral, school trip at iba pa. Karaniwang awtomatikong kinakaltas sa bank account.",["Ipasa ang form para sa auto-debit sa bank account","Tiyaking may sapat na pera sa account bago ang araw ng kaltas"]],
+ zh:["学校收费","午餐费、教材费、旅行费等。一般从银行账户自动扣款。",["提交银行扣款手续的表格","在扣款日之前确保账户里有足够的钱"]],
+ id:["Pembayaran sekolah","Biaya makan siang, bahan pelajaran, perjalanan, dan lainnya. Biasanya ditarik otomatis dari rekening bank.",["Serahkan formulir rekening bank","Pastikan saldo rekening cukup sebelum tanggal penarikan"]],
+ ko:["학교 납부금","급식비, 교재비, 여행비 등입니다. 보통 은행 계좌에서 자동으로 빠져나갑니다.",["계좌 이체 신청서를 냅니다","출금일 전에 계좌에 돈을 넣어 둡니다"]]},
+enjo:{
+ tl:["Tulong sa gastusin sa school (shūgaku enjo)","Para sa mga pamilyang nahihirapan sa gastusin, tumutulong ang city sa bayad sa mga gamit, school lunch, uniform at iba pa. Kailangang mag-apply.",["Magtanong sa school o sa city hall","Ipasa ang application form"]],
+ zh:["就学援助","对经济困难的家庭，市政府补助学习用品、午餐、校服等费用。需要申请。",["向学校或市政府咨询","提交申请表"]],
+ id:["Bantuan biaya sekolah","Untuk keluarga yang kesulitan ekonomi, pemerintah kota membantu biaya perlengkapan sekolah, makan siang, seragam, dan lainnya. Perlu mengajukan permohonan.",["Tanyakan ke sekolah atau balai kota","Serahkan formulir permohonan"]],
+ ko:["취학 원조","경제적으로 어려운 가정에 시가 학용품, 급식, 교복 등의 비용을 지원합니다. 신청이 필요합니다.",["학교나 시청에 상담합니다","신청서를 냅니다"]]},
+pta:{
+ tl:["PTA (samahan ng mga magulang at teacher)","Grupo kung saan nagtutulungan ang mga magulang at teacher para sa mga bata. Maaaring hilingan kang tumulong ilang beses sa isang taon.",["Makakatanggap ka ng form para sa pagsali","Kung nag-aalala ka sa Japanese mo, kausapin ang teacher o mga officer ng PTA tungkol sa kaya mong gawin"]],
+ zh:["家长教师协会","家长和老师为了孩子一起活动的组织。一年中可能有几次需要帮忙做事。",["会收到是否加入的表格","担心日语时，可以和老师或干事商量自己能做的事"]],
+ id:["Persatuan orang tua dan guru","Kelompok tempat orang tua dan guru bekerja sama demi anak-anak. Anda mungkin diminta membantu beberapa kali setahun.",["Anda akan menerima formulir keanggotaan","Jika khawatir soal bahasa Jepang, bicarakan dengan guru atau pengurus PTA tentang apa yang bisa Anda lakukan"]],
+ ko:["학부모·교사회","보호자와 선생님이 아이들을 위해 함께 활동하는 모임입니다. 1년에 몇 번 맡은 일이 있을 수 있습니다.",["가입 여부를 묻는 종이가 옵니다","일본어가 걱정되면 할 수 있는 일을 선생님이나 임원과 상담합니다"]]},
+furikae:{
+ tl:["Kapalit na araw na walang pasok","Kapag may event (gaya ng sports day) sa Sabado o Linggo, walang pasok sa isang weekday bilang kapalit, kadalasan sa kasunod na Lunes.",["Tingnan ang mga petsa sa taunang kalendaryo ng school"]],
+ zh:["补休日","周六或周日有活动（如运动会）时，会在平日补休，多为下周一。",["在学校的年度活动表上确认日期"]],
+ id:["Libur pengganti","Jika ada acara (seperti hari olahraga) pada hari Sabtu atau Minggu, sekolah libur pada hari kerja sebagai gantinya, sering kali Senin berikutnya.",["Periksa tanggalnya di kalender tahunan sekolah"]],
+ ko:["대체 휴일","토요일이나 일요일에 행사(운동회 등)가 있으면 그 대신 다음 월요일 등이 쉬는 날이 됩니다.",["연간 행사 예정표에서 날짜를 확인합니다"]]}
+};
+(function(){var k;
+ function put(to,from){for(var l in from)to[l==="id"?"idn":l]=from[l];}
+ for(k in UX)put(UI[k],UX[k]);
+ REASONS.forEach(function(r,i){put(r,RX[i]);});
+ PHRASES.forEach(function(p){put(p,PX[p.id]);});
+ WORDS.forEach(function(w){put(w,WX[w.id]);});
+})();
+
+/* ---------- 12 more words (all 8 languages inline; Indonesian is "idn") ---------- */
+WORDS.push(
+{id:"pool",c:"items",ja:"水泳",y:"すいえい",r:"suiei",p:"🏊",
+ ja_:["プールの じゅぎょう","夏に 体育で プールに 入ります。入る 日は 毎回、朝 体温を はかって、プールカードに 書いて 出します。",["水着、ぼうし、タオルに なまえを 書きます","入る 日の 朝、プールカードに 体温と サインを 書きます。書いて いないと、プールに 入る ことが できません"]],
+ en:["Swimming class","In summer, P.E. includes swimming in the school pool. On each pool day you take your child's temperature in the morning and fill in the pool card.",["Write your child's name on the swimsuit, cap and towel","On pool mornings, write the temperature and sign the pool card. Without it, your child cannot swim"]],
+ vi:["Giờ học bơi","Mùa hè, giờ thể dục có học bơi ở bể bơi của trường. Mỗi ngày có giờ bơi, buổi sáng bạn đo nhiệt độ cho con và ghi vào thẻ bơi.",["Viết tên con lên đồ bơi, mũ bơi và khăn tắm","Sáng ngày có giờ bơi, ghi nhiệt độ và ký vào thẻ bơi. Không có thì con không được bơi"]],
+ ne:["पौडी कक्षा","गर्मीमा शारीरिक शिक्षामा विद्यालयको पोखरीमा पौडी सिकाइन्छ। पौडी हुने हरेक दिन बिहान बच्चाको ज्वरो नापेर पूल कार्डमा लेख्नुपर्छ।",["स्विमसुट, टोपी र तौलियामा नाम लेख्नुहोस्","पौडीको दिन बिहान पूल कार्डमा तापक्रम लेखेर सही गर्नुहोस्। नलेखेमा पौडिन पाइँदैन"]],
+ tl:["Swimming class","Tuwing summer, kasama sa PE ang swimming sa pool ng school. Sa bawat araw na may pool, kukunin mo sa umaga ang temperatura ng anak at isusulat sa pool card.",["Isulat ang pangalan ng anak sa swimsuit, swimming cap at tuwalya","Sa umaga ng araw na may pool, isulat ang temperatura at pirmahan ang pool card. Kapag wala ito, hindi papayagang lumangoy ang anak"]],
+ zh:["游泳课","夏天的体育课会在学校泳池上游泳课。每次游泳当天早上要给孩子量体温，并填写游泳卡。",["在泳衣、泳帽和毛巾上写上孩子的名字","游泳当天早上在游泳卡上写体温并签名。没有填写就不能下水"]],
+ idn:["Pelajaran renang","Pada musim panas, pelajaran olahraga mencakup renang di kolam sekolah. Setiap hari renang, pagi harinya Anda mengukur suhu badan anak dan mengisi kartu renang.",["Tulis nama anak pada baju renang, topi renang, dan handuk","Pada pagi hari renang, tulis suhu badan dan tanda tangani kartu renang. Tanpa itu, anak tidak boleh berenang"]],
+ ko:["수영 수업","여름에는 체육 시간에 학교 수영장에서 수영을 합니다. 수영하는 날마다 아침에 체온을 재서 수영 카드에 적어 냅니다.",["수영복, 수영모, 수건에 이름을 씁니다","수영하는 날 아침에 수영 카드에 체온을 적고 서명합니다. 없으면 수영할 수 없습니다"]]},
+{id:"kyushokubukuro",c:"items",ja:"給食袋",y:"きゅうしょくぶくろ",r:"kyūshoku-bukuro",p:"🥢",
+ ja_:["給食の ときに 使う ものを 入れる ふくろ","ランチョンマット（つくえに しく ぬの）、マスク、はし などを 入れます。毎日 持って 行く 学校が 多いです。入れる ものは 学校に よって ちがいます。",["入れる ものを 学校に 聞きます","毎日 持って 帰ったら 洗います"]],
+ en:["Lunch kit bag","A small bag with a place mat, a mask and sometimes chopsticks for school lunch. Many schools ask children to bring it every day; the contents differ by school.",["Ask the school what to put in it","Wash the contents when they come home each day"]],
+ vi:["Túi đồ dùng bữa trưa","Túi nhỏ đựng khăn trải bàn ăn, khẩu trang, đôi khi cả đũa để dùng trong bữa trưa ở trường. Nhiều trường yêu cầu mang hằng ngày; đồ bên trong tùy từng trường.",["Hỏi trường cần để những gì vào túi","Giặt sạch mỗi ngày khi con mang về"]],
+ ne:["खानाका सामग्रीको थैलो","विद्यालयको खानाका बेला चाहिने टेबलमा ओछ्याउने कपडा, मास्क र कहिलेकाहीँ चपस्टिक राख्ने सानो थैलो। धेरै विद्यालयमा हरेक दिन लैजानुपर्छ; भित्र राख्ने सामान विद्यालयअनुसार फरक हुन्छ।",["के–के राख्ने भनेर विद्यालयलाई सोध्नुहोस्","हरेक दिन घर ल्याएपछि धुनुहोस्"]],
+ tl:["Bag para sa gamit sa school lunch","Maliit na bag na may placemat, mask at minsan chopsticks para sa school lunch. Sa maraming school, araw-araw itong dinadala; iba-iba ang laman depende sa school.",["Itanong sa school kung ano ang dapat ilagay","Labhan ang laman araw-araw pag-uwi"]],
+ zh:["午餐用品袋","装午餐时用的餐垫、口罩，有时还有筷子的小袋子。很多学校要求每天带，具体装什么因学校而异。",["向学校确认要装哪些东西","每天带回家后清洗"]],
+ idn:["Tas perlengkapan makan siang","Tas kecil berisi alas makan, masker, dan kadang sumpit untuk makan siang sekolah. Banyak sekolah meminta anak membawanya setiap hari; isinya berbeda di tiap sekolah.",["Tanyakan ke sekolah apa saja isinya","Cuci isinya setiap hari setelah dibawa pulang"]],
+ ko:["급식 주머니","급식 때 쓰는 식탁 매트, 마스크, 젓가락 등을 넣는 작은 주머니입니다. 매일 가져가는 학교가 많고, 넣는 물건은 학교마다 다릅니다.",["무엇을 넣는지 학교에 물어봅니다","매일 가져오면 세탁합니다"]]},
+{id:"jikanwari",c:"daily",ja:"時間割",y:"じかんわり",r:"jikanwari",p:"🗓️",
+ ja_:["毎日の じゅぎょうの 予定の 表","何曜日に 何の じゅぎょうが あるかを 書いた 表です。子どもは 前の 日に 時間割を 見て、教科書や 道具を かばんに 入れます。",["小さい うちは、前の 日に いっしょに じゅんびします","体育や 習字の ある 日は、道具を わすれない ように します"]],
+ en:["Class timetable","A table showing which lessons are on which day. Children check it the day before and pack the right textbooks and materials.",["While your child is small, pack the bag together the night before","On days with P.E. or calligraphy, make sure the gear is not forgotten"]],
+ vi:["Thời khóa biểu","Bảng ghi ngày nào học môn gì. Con xem thời khóa biểu từ hôm trước để xếp sách và đồ dùng vào cặp.",["Khi con còn nhỏ, hãy cùng con chuẩn bị cặp từ tối hôm trước","Ngày có thể dục hoặc thư pháp, nhớ đừng để quên đồ dùng"]],
+ ne:["कक्षा तालिका","कुन दिन कुन विषय पढाइ हुन्छ भन्ने तालिका। बच्चाले अघिल्लो दिन तालिका हेरेर किताब र सामान झोलामा राख्छ।",["बच्चा सानो हुँदा अघिल्लो दिन सँगै झोला तयार गर्नुहोस्","शारीरिक शिक्षा वा क्यालिग्राफी भएको दिन सामान नबिर्सनुहोस्"]],
+ tl:["Class schedule (jikanwari)","Table kung anong subject sa bawat araw. Tinitingnan ito ng bata sa gabi bago ang klase at inilalagay sa bag ang tamang libro at gamit.",["Habang maliit pa ang anak, sabay ninyong ihanda ang bag sa gabi bago ang klase","Sa araw na may PE o calligraphy, siguraduhing hindi maiiwan ang gamit"]],
+ zh:["课程表","写明星期几上什么课的表。孩子前一天看课程表，把课本和用具放进书包。",["孩子还小时，前一天晚上一起准备书包","有体育课或书法课的日子，别忘了带用具"]],
+ idn:["Jadwal pelajaran","Tabel yang menunjukkan pelajaran apa pada hari apa. Anak melihatnya sehari sebelumnya dan memasukkan buku serta perlengkapan ke tas.",["Selagi anak masih kecil, siapkan tas bersama pada malam sebelumnya","Pada hari ada olahraga atau kaligrafi, pastikan perlengkapannya tidak tertinggal"]],
+ ko:["시간표","무슨 요일에 어떤 수업이 있는지 적은 표입니다. 아이는 전날 시간표를 보고 교과서와 준비물을 가방에 넣습니다.",["아이가 어릴 때는 전날 함께 준비합니다","체육이나 서예가 있는 날은 도구를 잊지 않도록 합니다"]]},
+{id:"chikoku",c:"daily",ja:"遅刻・早退",y:"ちこく・そうたい",r:"chikoku / sōtai",p:"⏰",
+ ja_:["おくれて 行く こと・早く 帰る こと","病院などで おくれて 行く とき（遅刻）や、とちゅうで 帰る とき（早退）は、前に 学校に 知らせます。早退の ときは、保護者が 学校まで むかえに 行きます。",["わかったら 早めに 連絡帳か 電話で 知らせます","早退の ときは、むかえに 行く 時間を 伝えます"]],
+ en:["Arriving late / leaving early","If your child will arrive late (chikoku) or leave during the day (sōtai), for example for a hospital visit, tell the school beforehand. For early leave, a parent comes to the school to pick the child up.",["Tell the school early, by notebook or phone","For early leave, say what time you will come"]],
+ vi:["Đi muộn / về sớm","Khi con đến muộn (chikoku) hoặc về giữa buổi (sōtai), ví dụ vì đi bệnh viện, hãy báo trước cho trường. Khi về sớm, phụ huynh đến trường đón con.",["Báo sớm cho trường qua sổ liên lạc hoặc điện thoại","Khi về sớm, cho trường biết mấy giờ bạn đến đón"]],
+ ne:["ढिलो आउने / चाँडै फर्कने","अस्पताल जस्ता कारणले बच्चा ढिलो आउने (chikoku) वा बीचमै फर्कने (sōtai) भए पहिले नै विद्यालयलाई खबर गर्नुहोस्। चाँडै फर्कंदा अभिभावक विद्यालयमै लिन जानुपर्छ।",["थाहा हुनासाथ सम्पर्क कापी वा फोनबाट खबर गर्नुहोस्","चाँडै फर्कंदा लिन आउने समय भन्नुहोस्"]],
+ tl:["Pagka-late / maagang pag-uwi","Kung male-late ang anak (chikoku) o uuwi sa kalagitnaan ng araw (sōtai), halimbawa dahil magpapa-check-up, ipaalam muna sa school. Kapag maagang uuwi, susunduin ng magulang ang anak sa school.",["Ipaalam agad sa school sa notebook o telepono","Kapag maagang uuwi, sabihin kung anong oras ka susundo"]],
+ zh:["迟到／早退","孩子因去医院等原因要晚到（迟到）或中途离校（早退）时，请提前通知学校。早退时家长要到学校接孩子。",["确定后尽早用联络本或电话通知学校","早退时告诉学校几点来接"]],
+ idn:["Datang terlambat / pulang lebih awal","Jika anak akan datang terlambat (chikoku) atau pulang di tengah hari (sōtai), misalnya karena ke rumah sakit, beri tahu sekolah sebelumnya. Untuk pulang awal, orang tua menjemput anak ke sekolah.",["Beri tahu sekolah sedini mungkin lewat buku penghubung atau telepon","Untuk pulang awal, sampaikan jam berapa Anda menjemput"]],
+ ko:["지각·조퇴","병원 등으로 늦게 가거나(지각) 도중에 돌아올 때(조퇴)는 미리 학교에 알립니다. 조퇴할 때는 보호자가 학교로 데리러 갑니다.",["알게 되면 빨리 알림장이나 전화로 알립니다","조퇴할 때는 데리러 가는 시간을 전합니다"]]},
+{id:"shugakuryoko",c:"events",ja:"修学旅行",y:"しゅうがくりょこう",r:"shūgaku ryokō",p:"🚌",
+ ja_:["学校で 行く とまりの 旅行","小学6年生と 中学生が、学年の みんなで とまりの 旅行に 行きます。お金は、前から 少しずつ 集める ことが 多いです。",["説明会で 持ち物と お金の ことを 聞きます","食べられない ものや 薬が ある ときは、前に 先生に 伝えます"]],
+ en:["School trip (overnight)","6th graders and junior high students go on an overnight trip with their whole grade. The cost is often collected little by little in advance.",["Attend the briefing to hear about what to bring and the cost","Tell the teacher beforehand about foods your child cannot eat or any medicine"]],
+ vi:["Chuyến du lịch học tập","Học sinh lớp 6 và học sinh trung học cơ sở đi du lịch qua đêm cùng cả khối. Chi phí thường được thu dần từ trước.",["Dự buổi hướng dẫn để biết đồ cần mang và chi phí","Báo trước cho giáo viên nếu con có món không ăn được hoặc đang dùng thuốc"]],
+ ne:["विद्यालयको रात बस्ने भ्रमण","कक्षा ६ र जुनियर हाईका विद्यार्थी सबै मिलेर रात बस्ने भ्रमणमा जान्छन्। खर्च प्रायः पहिलेदेखि थोरै–थोरै गरी जम्मा गरिन्छ।",["जानकारी बैठकमा सामान र खर्चबारे सुन्नुहोस्","खान नहुने कुरा वा औषधि भए पहिले नै शिक्षकलाई भन्नुहोस्"]],
+ tl:["Overnight na school trip (shūgaku ryokō)","Ang mga Grade 6 at mga estudyante sa junior high ay may overnight na trip kasama ang buong grade level. Kadalasang hinuhulugan nang paunti-unti ang bayad bago ang trip.",["Dumalo sa orientation para malaman ang mga dadalhin at ang bayad","Sabihin nang maaga sa teacher kung may pagkaing bawal sa anak o may iniinom na gamot"]],
+ zh:["修学旅行","小学六年级和初中生全年级一起去过夜旅行。费用多是提前一点一点积攒。",["参加说明会，了解要带的东西和费用","有不能吃的食物或要吃的药时，提前告诉老师"]],
+ idn:["Wisata sekolah menginap","Murid kelas 6 SD dan SMP pergi wisata menginap bersama satu angkatan. Biayanya sering dikumpulkan sedikit demi sedikit sebelumnya.",["Hadiri penjelasan untuk mengetahui barang bawaan dan biaya","Beri tahu guru sebelumnya jika ada makanan yang tidak boleh dimakan atau obat"]],
+ ko:["수학여행","초등학교 6학년과 중학생이 학년 전체로 숙박 여행을 갑니다. 비용은 미리 조금씩 모으는 경우가 많습니다.",["설명회에서 준비물과 비용을 듣습니다","못 먹는 음식이나 약이 있으면 미리 선생님께 알립니다"]]},
+{id:"sotsugyoshiki",c:"events",ja:"卒業式",y:"そつぎょうしき",r:"sotsugyōshiki",p:"🎓",
+ ja_:["学校を おわる ときの 式","3月に あります。小学校は 6年、中学校は 3年で 卒業します。保護者も 行きます。",["保護者も 行きます。きれいな ふくを 着る 人が 多いです","スリッパを 持って 行きます"]],
+ en:["Graduation ceremony","Held in March. Children graduate after 6 years of elementary school and 3 years of junior high. Parents attend.",["Parents attend, and most people dress formally","Bring indoor slippers"]],
+ vi:["Lễ tốt nghiệp","Tổ chức vào tháng 3. Học sinh tốt nghiệp sau 6 năm tiểu học và 3 năm trung học cơ sở. Phụ huynh cùng dự.",["Phụ huynh tham dự, thường mặc trang phục lịch sự","Mang theo dép đi trong nhà"]],
+ ne:["दीक्षान्त समारोह","मार्चमा हुन्छ। प्राथमिक ६ वर्ष र जुनियर हाई ३ वर्षपछि विद्यार्थी उत्तीर्ण हुन्छन्। अभिभावक पनि जान्छन्।",["अभिभावक पनि जानुहोस्, धेरैले औपचारिक लुगा लगाउँछन्","भित्र लगाउने चप्पल लैजानुहोस्"]],
+ tl:["Graduation ceremony","Ginaganap tuwing Marso. Nagtatapos ang mga bata pagkatapos ng 6 na taon sa elementary at 3 taon sa junior high. Dumadalo ang mga magulang.",["Dumadalo ang magulang, at karaniwang naka-pormal","Magdala ng indoor slippers"]],
+ zh:["毕业典礼","3月举行。小学读6年、初中读3年后毕业。家长也参加。",["家长也参加，多数人穿正式服装","请自带室内拖鞋"]],
+ idn:["Upacara kelulusan","Diadakan bulan Maret. Anak lulus setelah 6 tahun SD dan 3 tahun SMP. Orang tua ikut hadir.",["Orang tua hadir, dan kebanyakan berpakaian formal","Bawa sandal dalam ruangan"]],
+ ko:["졸업식","3월에 있습니다. 초등학교는 6년, 중학교는 3년 후에 졸업합니다. 보호자도 참석합니다.",["보호자도 갑니다. 정장을 입는 사람이 많습니다","실내 슬리퍼를 가져갑니다"]]},
+{id:"natsuyasumi",c:"events",ja:"夏休み",y:"なつやすみ",r:"natsuyasumi",p:"🌻",
+ ja_:["夏の 長い 休み","7月の おわりから 8月の おわりごろまで、学校が 休みです。宿題が たくさん 出ます。冬休み、春休みも あります。",["宿題の 紙を 見て、いつまでに 何を するか たしかめます","休みの 間に 学校へ 行く 日（登校日）が あるか たしかめます"]],
+ en:["Summer holiday","School is closed from late July to around the end of August, and a lot of homework is given. There are also winter and spring holidays.",["Check the homework list and what is due when","Check whether there are school attendance days (tōkōbi) during the holiday"]],
+ vi:["Kỳ nghỉ hè","Trường nghỉ từ cuối tháng 7 đến khoảng cuối tháng 8 và giao rất nhiều bài tập. Ngoài ra còn có kỳ nghỉ đông và nghỉ xuân.",["Xem danh sách bài tập và hạn nộp","Kiểm tra xem trong kỳ nghỉ có ngày phải đến trường (tōkōbi) không"]],
+ ne:["गर्मी बिदा","जुलाईको अन्त्यदेखि अगस्टको अन्त्यतिरसम्म विद्यालय बिदा हुन्छ र धेरै गृहकार्य दिइन्छ। हिउँदे र वसन्त बिदा पनि हुन्छ।",["गृहकार्यको सूची र बुझाउने मिति हेर्नुहोस्","बिदाभित्र विद्यालय जानुपर्ने दिन (tōkōbi) छ कि हेर्नुहोस्"]],
+ tl:["Summer vacation","Walang pasok mula katapusan ng Hulyo hanggang bandang katapusan ng Agosto, at maraming homework. May bakasyon din tuwing winter at spring.",["Tingnan ang listahan ng homework at kung kailan ipapasa","Alamin kung may araw na kailangang pumasok (tōkōbi) habang bakasyon"]],
+ zh:["暑假","从7月底到8月底左右学校放假，会布置很多作业。另外还有寒假和春假。",["看作业清单，确认什么时候交什么","确认假期中有没有返校日 (tōkōbi)"]],
+ idn:["Libur musim panas","Sekolah libur dari akhir Juli sampai sekitar akhir Agustus, dan banyak PR diberikan. Ada juga libur musim dingin dan musim semi.",["Periksa daftar PR dan batas waktunya","Periksa apakah ada hari masuk sekolah (tōkōbi) selama liburan"]],
+ ko:["여름 방학","7월 말부터 8월 말쯤까지 학교가 쉽니다. 숙제가 많이 나옵니다. 겨울 방학과 봄 방학도 있습니다.",["숙제 목록을 보고 언제까지 무엇을 하는지 확인합니다","방학 중에 학교에 가는 날(등교일)이 있는지 확인합니다"]]},
+{id:"tsuchihyo",c:"contact",ja:"通知表",y:"つうちひょう",r:"tsūchihyō",p:"📝",
+ ja_:["学校での ようすを 知らせる 紙","学期の おわりに、べんきょうや 生活の ようすを 書いた 紙を もらいます。「あゆみ」と よぶ 学校も あります。",["読んで、サインか はんこを します","次の 学期の はじめに 学校へ 返します"]],
+ en:["Report card","At the end of each term your child brings home a report on study and school life. Some schools call it “ayumi”.",["Read it and sign or stamp it","Return it to school at the start of the next term"]],
+ vi:["Phiếu báo kết quả học tập","Cuối mỗi học kỳ, con mang về bản nhận xét về học tập và sinh hoạt ở trường. Có trường gọi là “ayumi”.",["Đọc rồi ký tên hoặc đóng dấu","Trả lại cho trường vào đầu học kỳ sau"]],
+ ne:["प्रगति विवरण पत्र","हरेक सत्रको अन्त्यमा पढाइ र विद्यालय जीवनको अवस्था लेखिएको कागज घर ल्याइन्छ। केही विद्यालयमा यसलाई “ayumi” भनिन्छ।",["पढेर सही वा छाप लगाउनुहोस्","अर्को सत्रको सुरुमा विद्यालय फिर्ता गर्नुहोस्"]],
+ tl:["Report card","Sa katapusan ng bawat term, nag-uuwi ang anak ng report tungkol sa pag-aaral at ugali niya sa school. Tinatawag itong “ayumi” sa ilang school.",["Basahin at pirmahan o tatakan","Ibalik sa school sa simula ng susunod na term"]],
+ zh:["成绩通知单","每学期末，孩子会带回一份记录学习和学校生活情况的通知单。有的学校叫“ayumi”。",["看完后签名或盖章","下学期开始时交还学校"]],
+ idn:["Rapor","Di akhir setiap semester, anak membawa pulang laporan tentang pelajaran dan kehidupan sekolah. Beberapa sekolah menyebutnya “ayumi”.",["Baca lalu beri tanda tangan atau cap","Kembalikan ke sekolah di awal semester berikutnya"]],
+ ko:["통지표","학기 말에 공부와 학교생활의 모습을 적은 종이를 받습니다. ‘아유미’라고 부르는 학교도 있습니다.",["읽고 서명하거나 도장을 찍습니다","다음 학기 초에 학교에 돌려줍니다"]]},
+{id:"gakudo",c:"contact",ja:"学童保育",y:"がくどうほいく",r:"gakudō hoiku",p:"🧩",
+ ja_:["じゅぎょうの あとに 子どもを あずかる 場所","保護者が 仕事で 家に いない 小学生を、じゅぎょうの あとや 長い 休みの 間に あずかります。申し込みと お金が ひつようです。",["申し込みの 時期と 方法を、学校か 市役所に 聞きます","むかえの 時間と きまりを たしかめます"]],
+ en:["After-school care","A place that looks after elementary school children after lessons and during long holidays while parents are at work. You need to apply, and there is a fee.",["Ask the school or city hall when and how to apply","Check the pick-up time and rules"]],
+ vi:["Trông trẻ sau giờ học","Nơi trông giữ học sinh tiểu học sau giờ học và trong các kỳ nghỉ dài khi bố mẹ đi làm. Cần đăng ký và có thu phí.",["Hỏi nhà trường hoặc tòa thị chính về thời gian và cách đăng ký","Kiểm tra giờ đón và các quy định"]],
+ ne:["विद्यालयपछिको हेरचाह","अभिभावक काममा हुँदा प्राथमिक विद्यालयका बच्चालाई कक्षापछि र लामो बिदामा हेरचाह गर्ने ठाउँ। आवेदन दिनुपर्छ र शुल्क लाग्छ।",["आवेदनको समय र तरिका विद्यालय वा नगर कार्यालयमा सोध्नुहोस्","लिन आउने समय र नियम बुझ्नुहोस्"]],
+ tl:["After-school care (gakudō)","Lugar na nag-aalaga sa mga batang nasa elementary pagkatapos ng klase at tuwing mahabang bakasyon habang nasa trabaho ang magulang. Kailangang mag-apply at may bayad.",["Itanong sa school o city hall kung kailan at paano mag-apply","Alamin ang oras ng sundo at ang mga rules"]],
+ zh:["课后托管","家长上班时，在放学后和长假期间照看小学生的地方。需要申请并交费。",["向学校或市政府询问申请时间和方法","确认接孩子的时间和规定"]],
+ idn:["Penitipan anak setelah sekolah","Tempat yang menjaga murid SD setelah pelajaran dan selama libur panjang saat orang tua bekerja. Perlu mendaftar dan ada biayanya.",["Tanyakan ke sekolah atau balai kota kapan dan bagaimana mendaftar","Periksa jam jemput dan aturannya"]],
+ ko:["방과후 돌봄 교실","보호자가 일하는 동안 수업 후나 방학에 초등학생을 돌봐 주는 곳입니다. 신청이 필요하고 비용이 듭니다.",["신청 시기와 방법을 학교나 시청에 물어봅니다","데리러 가는 시간과 규칙을 확인합니다"]]},
+{id:"heisa",c:"contact",ja:"学級閉鎖",y:"がっきゅうへいさ",r:"gakkyū heisa",p:"😷",
+ ja_:["クラスが 何日か 休みに なる こと","インフルエンザなどで 休む 子どもが 多い とき、その クラスが 何日か 休みに なります。子どもは 元気でも 家に います。",["学校からの メールや おたよりで、休みの 日を たしかめます","子どもは 出かけないで 家で すごします"]],
+ en:["Class closure","When many children in a class are absent with flu or a similar illness, that class is closed for a few days. Children stay home even if they feel well.",["Check the closure dates in the school's email or notice","Your child should stay home and not go out"]],
+ vi:["Tạm nghỉ cả lớp","Khi nhiều học sinh trong lớp nghỉ vì cúm hoặc bệnh tương tự, lớp đó sẽ nghỉ vài ngày. Con ở nhà dù vẫn khỏe.",["Xem ngày nghỉ trong email hoặc thông báo của trường","Con nên ở nhà, không đi chơi bên ngoài"]],
+ ne:["कक्षा बन्द","फ्लु जस्ता रोगले कक्षाका धेरै बच्चा बिदा बसेमा त्यो कक्षा केही दिन बन्द हुन्छ। बच्चा स्वस्थ भए पनि घरमै बस्छ।",["विद्यालयको इमेल वा सूचनामा बन्द हुने दिन हेर्नुहोस्","बच्चालाई बाहिर नपठाई घरमै राख्नुहोस्"]],
+ tl:["Pansamantalang walang pasok ang isang klase","Kapag maraming bata sa isang klase ang absent dahil sa flu o katulad na sakit, walang pasok ang klaseng iyon nang ilang araw. Sa bahay lang ang mga bata kahit wala silang sakit.",["Tingnan sa email o abiso ng school kung anong mga araw walang pasok","Dapat nasa bahay lang ang anak at huwag gumala"]],
+ zh:["班级停课","班里因流感等请假的孩子很多时，这个班会停课几天。孩子即使健康也要待在家里。",["通过学校的邮件或通知确认停课日期","孩子应待在家里，不要外出"]],
+ idn:["Penutupan kelas","Jika banyak anak di satu kelas absen karena flu atau penyakit serupa, kelas itu diliburkan beberapa hari. Anak tetap di rumah meskipun sehat.",["Periksa tanggal libur di email atau surat pemberitahuan sekolah","Anak sebaiknya tetap di rumah dan tidak bepergian"]],
+ ko:["학급 폐쇄","독감 등으로 쉬는 아이가 많으면 그 반이 며칠 동안 쉽니다. 아이가 건강해도 집에 있습니다.",["학교의 메일이나 안내문에서 쉬는 날을 확인합니다","아이는 외출하지 않고 집에서 지냅니다"]]},
+{id:"kyuko",c:"contact",ja:"臨時休校",y:"りんじきゅうこう",r:"rinji kyūkō",p:"🌀",
+ ja_:["きゅうに 学校が 休みに なる こと","台風や 大雨で あぶない とき、学校が 休みに なったり、早く 帰ったり します。朝、学校から メールなどで 連絡が 来ます。",["学校の 連絡メール（アプリ）に 登録して おきます","大雨の 朝は、家を 出る 前に 連絡を たしかめます"]],
+ en:["Emergency school closure","When a typhoon or heavy rain makes it dangerous, school may be cancelled or children sent home early. The school sends a message by email or app in the morning.",["Register for the school's email or app notifications","On mornings with heavy rain, check for a message before leaving home"]],
+ vi:["Nghỉ học khẩn cấp","Khi có bão hoặc mưa lớn nguy hiểm, trường có thể cho nghỉ hoặc cho học sinh về sớm. Buổi sáng trường sẽ gửi thông báo qua email hoặc ứng dụng.",["Đăng ký nhận email hoặc ứng dụng thông báo của trường","Sáng ngày mưa lớn, hãy kiểm tra thông báo trước khi ra khỏi nhà"]],
+ ne:["आकस्मिक विद्यालय बन्द","आँधी (टाइफुन) वा ठूलो वर्षाले खतरा हुँदा विद्यालय बन्द हुन सक्छ वा बच्चालाई चाँडै घर पठाइन्छ। बिहान विद्यालयले इमेल वा एपबाट खबर पठाउँछ।",["विद्यालयको इमेल वा एप सूचनामा दर्ता गर्नुहोस्","ठूलो वर्षा भएको बिहान घरबाट निस्कनुअघि खबर हेर्नुहोस्"]],
+ tl:["Biglaang walang pasok","Kapag delikado dahil sa bagyo o malakas na ulan, maaaring walang pasok o pauwiin nang maaga ang mga bata. Sa umaga, magpapadala ang school ng mensahe sa email o app.",["Mag-register sa email o app ng school","Kapag malakas ang ulan sa umaga, i-check muna ang mensahe bago umalis ng bahay"]],
+ zh:["临时停课","遇到台风或大雨有危险时，学校可能停课或让孩子提前回家。早上学校会通过邮件或应用发通知。",["事先登记学校的通知邮件或应用","下大雨的早上，出门前先确认通知"]],
+ idn:["Libur sekolah mendadak","Saat topan atau hujan lebat membahayakan, sekolah bisa diliburkan atau anak dipulangkan lebih awal. Pagi harinya sekolah mengirim kabar lewat email atau aplikasi.",["Daftarkan diri pada email atau aplikasi pemberitahuan sekolah","Pada pagi yang hujan lebat, periksa kabar sebelum berangkat dari rumah"]],
+ ko:["임시 휴교","태풍이나 큰비로 위험할 때 학교가 쉬거나 일찍 돌아오게 됩니다. 아침에 학교에서 메일 등으로 연락이 옵니다.",["학교의 연락 메일(앱)에 등록해 둡니다","큰비가 오는 아침에는 집을 나서기 전에 연락을 확인합니다"]]},
+{id:"hikiwatashi",c:"contact",ja:"引き渡し",y:"ひきわたし",r:"hikiwatashi",p:"🚨",
+ ja_:["保護者が 学校まで むかえに 行く こと","地震や 大雨などの とき、子どもを 1人で 帰らせないで、保護者が 学校まで むかえに 行きます。練習の 日も あります。",["むかえに 行ける 人の なまえを、前に 学校に 出します（引き渡しカード）","連絡が 来たら、学校まで むかえに 行きます"]],
+ en:["Handover to parents","In an earthquake, heavy rain or similar emergency, children are not sent home alone; a parent comes to the school to collect them. Schools also hold practice days.",["Give the school in advance the names of people who can collect your child (handover card)","When the school contacts you, go to the school to collect your child"]],
+ vi:["Bàn giao học sinh cho phụ huynh","Khi có động đất, mưa lớn hoặc tình huống khẩn cấp, trường không cho con tự về mà phụ huynh phải đến trường đón. Trường cũng có ngày diễn tập.",["Nộp trước cho trường tên những người có thể đến đón con (thẻ bàn giao)","Khi trường liên lạc, hãy đến trường đón con"]],
+ ne:["अभिभावकलाई बच्चा जिम्मा लगाउने","भूकम्प, ठूलो वर्षा जस्ता आपत्कालमा बच्चालाई एक्लै घर पठाइँदैन; अभिभावक विद्यालयमै लिन जानुपर्छ। यसको अभ्यास गर्ने दिन पनि हुन्छ।",["बच्चा लिन आउन सक्ने व्यक्तिको नाम पहिले नै विद्यालयलाई बुझाउनुहोस् (जिम्मा कार्ड)","विद्यालयबाट खबर आएपछि बच्चा लिन विद्यालय जानुहोस्"]],
+ tl:["Pagsundo ng magulang kapag may emergency","Kapag may lindol, malakas na ulan o katulad na emergency, hindi pinauuwi nang mag-isa ang mga bata; sinusundo sila ng magulang sa school. May araw din na pina-practice ito.",["Ibigay nang maaga sa school ang pangalan ng mga taong puwedeng sumundo (handover card)","Kapag kinontak ka ng school, pumunta at sunduin ang anak"]],
+ zh:["家长接领","发生地震、大雨等情况时，学校不让孩子独自回家，由家长到学校接。学校也会安排演练日。",["事先把可以来接孩子的人的名字交给学校（接领卡）","接到学校联系后，到学校接孩子"]],
+ idn:["Serah terima anak kepada orang tua","Saat gempa, hujan lebat, atau keadaan darurat lain, anak tidak dipulangkan sendiri; orang tua menjemput ke sekolah. Ada juga hari latihannya.",["Serahkan lebih dulu ke sekolah nama orang yang bisa menjemput anak (kartu serah terima)","Jika dihubungi sekolah, datanglah ke sekolah untuk menjemput anak"]],
+ ko:["보호자 인계","지진이나 큰비 등의 경우 아이를 혼자 돌려보내지 않고 보호자가 학교로 데리러 갑니다. 연습하는 날도 있습니다.",["데리러 갈 수 있는 사람의 이름을 미리 학교에 냅니다(인계 카드)","연락이 오면 학교로 데리러 갑니다"]]}
+);
+
+/* ---------- nursery and kindergarten words (s:"en"); words without s belong to school ---------- */
+WORDS.push(
+{id:"ohirune",s:"en",c:"items",ja:"お昼寝布団",y:"おひるねぶとん",r:"ohirune-buton",p:"🛏️",
+ ja_:["ひるねの ときに 使う ふとん","保育園では 昼に ねる 時間が あります。その ときに 使う ふとんや シーツを 家から 持って 行きます。園の ふとんを かりる ところも あります。",["大きさや 入れる ふくろの きまりを 園に 聞きます","金曜日に 持って 帰って 洗い、月曜日に 持って 行きます"]],
+ en:["Nap-time bedding","Nursery schools have a nap time after lunch. You bring a small futon or sheets from home for it; some nurseries lend the futon.",["Ask the nursery about the size and the bag to use","Take it home on Friday to wash and bring it back on Monday"]],
+ vi:["Chăn nệm ngủ trưa","Ở nhà trẻ có giờ ngủ trưa. Bạn mang nệm nhỏ hoặc ga từ nhà đến; có nơi cho mượn nệm.",["Hỏi nhà trẻ về kích thước và loại túi đựng","Thứ Sáu mang về giặt, thứ Hai mang đến lại"]],
+ ne:["दिउँसो सुत्ने ओछ्यान","नर्सरीमा दिउँसो खानापछि सुत्ने समय हुन्छ। त्यसका लागि घरबाट सानो ओछ्यान वा तन्ना लैजानुपर्छ; कतै नर्सरीले नै ओछ्यान दिन्छ।",["आकार र राख्ने झोलाको नियम नर्सरीमा सोध्नुहोस्","शुक्रबार घर ल्याएर धुनुहोस् र सोमबार फेरि लैजानुहोस्"]],
+ tl:["Futon para sa nap time","May nap time sa nursery pagkatapos ng lunch. Magdadala ka ng maliit na futon o kumot mula sa bahay; may mga nursery na nagpapahiram ng futon.",["Itanong sa nursery ang sukat at ang bag na gagamitin","Iuwi tuwing Biyernes para labhan, at ibalik sa Lunes"]],
+ zh:["午睡被褥","保育园午饭后有午睡时间。需要从家里带小被褥或床单，也有的园提供被褥。",["向园方确认尺寸和装被褥的袋子","周五带回家清洗，周一带回园"]],
+ idn:["Kasur tidur siang","Di tempat penitipan anak ada waktu tidur siang setelah makan. Anda membawa kasur kecil atau seprai dari rumah; ada juga yang meminjamkan kasur.",["Tanyakan ukuran dan tas yang dipakai","Bawa pulang hari Jumat untuk dicuci dan bawa kembali hari Senin"]],
+ ko:["낮잠 이불","어린이집에서는 점심 후에 낮잠 시간이 있습니다. 집에서 작은 이불이나 시트를 가져갑니다. 이불을 빌려주는 곳도 있습니다.",["크기와 넣는 가방의 규칙을 원에 물어봅니다","금요일에 가져와 빨고 월요일에 다시 가져갑니다"]]},
+{id:"kigae",s:"en",c:"items",ja:"着替え",y:"きがえ",r:"kigae",p:"👕",
+ ja_:["よごれた ときに かえる ふく","園では 毎日 よごれるので、かえの ふくを 何組か おいて おきます。ふく、下着、くつ下 ぜんぶに なまえを 書きます。",["なまえを 書いた ふくを 2〜3組 持って 行きます","よごれた ふくを 持って 帰ったら、同じ 数を また 持って 行きます"]],
+ en:["Change of clothes","Children get dirty every day, so you keep a few sets of spare clothes at the nursery or kindergarten. Write the name on every item, including underwear and socks.",["Bring 2–3 named sets","When dirty clothes come home, send the same number of clean ones back"]],
+ vi:["Quần áo thay","Ở trường mầm non con bị bẩn hằng ngày nên cần để sẵn vài bộ quần áo thay. Viết tên lên tất cả, kể cả đồ lót và tất.",["Mang 2–3 bộ đã ghi tên","Khi con mang đồ bẩn về, hãy gửi lại đúng số bộ sạch"]],
+ ne:["फेर्ने लुगा","बच्चाको लुगा हरेक दिन फोहोर हुने भएकाले केही जोर फेर्ने लुगा त्यहीँ राखिन्छ। भित्री लुगा र मोजासहित सबैमा नाम लेख्नुहोस्।",["नाम लेखिएका २–३ जोर लुगा लैजानुहोस्","फोहोर लुगा घर आएपछि उति नै सफा लुगा फेरि पठाउनुहोस्"]],
+ tl:["Pamalit na damit","Araw-araw nadudumihan ang damit ng mga bata kaya nag-iiwan ng ilang set ng pamalit sa nursery o kindergarten. Lagyan ng pangalan ang lahat, pati underwear at medyas.",["Magdala ng 2–3 set na may pangalan","Kapag iniuwi ang maruming damit, magpadala ulit ng kaparehong dami ng malinis"]],
+ zh:["换洗衣物","孩子每天都会弄脏衣服，所以要在园里放几套备用衣服。所有衣物包括内衣和袜子都要写名字。",["带2～3套写好名字的衣服","脏衣服带回家后，再补上同样数量的干净衣服"]],
+ idn:["Baju ganti","Anak kotor setiap hari, jadi beberapa setel baju ganti disimpan di tempat penitipan atau TK. Tulis nama pada semuanya, termasuk pakaian dalam dan kaus kaki.",["Bawa 2–3 setel yang sudah diberi nama","Jika baju kotor dibawa pulang, kirim lagi baju bersih sejumlah yang sama"]],
+ ko:["여벌 옷","매일 옷이 더러워지므로 여벌 옷을 몇 벌 원에 둡니다. 속옷과 양말까지 모두 이름을 씁니다.",["이름을 쓴 옷을 2~3벌 가져갑니다","더러워진 옷을 가져오면 같은 수만큼 다시 보냅니다"]]},
+{id:"omutsu",s:"en",c:"items",ja:"おむつ",y:"おむつ",r:"omutsu",p:"👶",
+ ja_:["紙おむつ・ぬのおむつ","おむつを 使う 子どもは、毎日 きまった 数を 持って 行きます。1まい ずつ なまえを 書く 園が 多いです。使った おむつを 持って 帰る 園も あります。",["1まい ずつ なまえを 書きます（スタンプが べんりです）","使った おむつを 持って 帰るか、園に 聞きます"]],
+ en:["Diapers","If your child wears diapers, you bring a set number every day. Many nurseries ask you to write the name on each one, and some send used diapers home.",["Write the name on each diaper (a name stamp helps)","Ask whether used diapers are sent home"]],
+ vi:["Tã (bỉm)","Nếu con còn dùng tã, mỗi ngày bạn mang đủ số lượng quy định. Nhiều nơi yêu cầu ghi tên lên từng chiếc, có nơi gửi tã đã dùng về nhà.",["Ghi tên lên từng chiếc tã (dùng con dấu tên sẽ tiện)","Hỏi xem tã đã dùng có phải mang về không"]],
+ ne:["डाइपर","डाइपर लगाउने बच्चाका लागि हरेक दिन तोकिएको संख्यामा लैजानुपर्छ। धेरै ठाउँमा हरेक डाइपरमा नाम लेख्न भनिन्छ, कतै प्रयोग भएको डाइपर घर पठाइन्छ।",["हरेक डाइपरमा नाम लेख्नुहोस् (नामको छाप सजिलो हुन्छ)","प्रयोग भएको डाइपर घर लैजानुपर्छ कि सोध्नुहोस्"]],
+ tl:["Diaper","Kung naka-diaper pa ang anak, magdadala ka araw-araw ng takdang bilang. Sa maraming nursery, sinusulatan ng pangalan ang bawat piraso, at may mga nursery na ipinapauwi ang gamit nang diaper.",["Isulat ang pangalan sa bawat diaper (makakatulong ang name stamp)","Itanong kung ipinapauwi ang gamit nang diaper"]],
+ zh:["尿布","还在用尿布的孩子，每天要带规定数量的尿布。很多园要求每片都写名字，也有的园让家长把用过的尿布带回家。",["每片尿布都写上名字（用姓名印章很方便）","问清用过的尿布是否要带回家"]],
+ idn:["Popok","Jika anak masih memakai popok, Anda membawa jumlah tertentu setiap hari. Banyak tempat meminta nama ditulis di setiap popok, dan ada yang memulangkan popok bekas.",["Tulis nama di setiap popok (stempel nama akan memudahkan)","Tanyakan apakah popok bekas dibawa pulang"]],
+ ko:["기저귀","기저귀를 쓰는 아이는 매일 정해진 수를 가져갑니다. 한 장씩 이름을 쓰는 원이 많고, 사용한 기저귀를 가져가게 하는 원도 있습니다.",["한 장씩 이름을 씁니다(이름 도장이 편합니다)","사용한 기저귀를 가져가는지 원에 물어봅니다"]]},
+{id:"towel",s:"en",c:"items",ja:"ループ付きタオル",y:"るーぷつきたおる",r:"rūpu-tsuki taoru",p:"svg:towel",
+ ja_:["ひもが ついた 手ふきタオル","手を ふく タオルです。フックに かけられる ように、ひも（ループ）が ついて います。毎日 持って 行きます。",["100円ショップなどで 買えます。なまえを 書きます","毎日 持って 帰って 洗います"]],
+ en:["Hand towel with a loop","A small hand towel with a loop so it can hang on a hook. Children bring one every day.",["You can buy them at a 100-yen shop. Write the name on it","Wash it each day when it comes home"]],
+ vi:["Khăn lau tay có móc treo","Khăn nhỏ lau tay có dây vòng để treo lên móc. Con mang theo mỗi ngày.",["Có thể mua ở cửa hàng 100 yên. Nhớ viết tên","Giặt mỗi ngày khi con mang về"]],
+ ne:["झुन्ड्याउने लुप भएको रुमाल","हात पुछ्ने सानो तौलिया, हुकमा झुन्ड्याउन मिल्ने डोरी (लुप) भएको। हरेक दिन लैजानुपर्छ।",["१०० येन पसलमा पाइन्छ। नाम लेख्नुहोस्","हरेक दिन घर ल्याएपछि धुनुहोस्"]],
+ tl:["Maliit na tuwalya na may sabitan (loop)","Maliit na tuwalyang pamunas ng kamay na may loop para maisabit sa hook. Dinadala araw-araw.",["Mabibili sa 100-yen shop. Isulat ang pangalan","Labhan araw-araw pag-uwi"]],
+ zh:["带挂绳的毛巾","擦手用的小毛巾，带有挂绳，可以挂在挂钩上。每天都要带。",["可以在百元店买到，要写上名字","每天带回家后清洗"]],
+ idn:["Handuk tangan bertali gantung","Handuk kecil untuk mengelap tangan, dengan tali agar bisa digantung di kait. Dibawa setiap hari.",["Bisa dibeli di toko 100 yen. Tulis nama anak","Cuci setiap hari setelah dibawa pulang"]],
+ ko:["고리 달린 수건","손을 닦는 작은 수건으로, 걸이에 걸 수 있게 고리가 달려 있습니다. 매일 가져갑니다.",["100엔 숍 등에서 살 수 있습니다. 이름을 씁니다","매일 가져오면 세탁합니다"]]},
+{id:"obento",s:"en",c:"items",ja:"お弁当",y:"おべんとう",r:"obentō",p:"🍱",
+ ja_:["家で 作って 持って 行く ごはん","幼稚園では、お弁当の 日が ある ことが 多いです。保育園でも、遠足などの 日は お弁当です。子どもが 1人で 食べやすい 大きさに します。",["お弁当の 日を 園の 予定表で たしかめます","家で いつも 食べる ごはんで だいじょうぶです。とくべつな ものは いりません"]],
+ en:["Packed lunch","Kindergartens often have packed-lunch days, and nurseries ask for one on outing days. Make the food small enough for your child to eat alone.",["Check the packed-lunch days on the calendar","It can be your home food; nothing special is required"]],
+ vi:["Cơm hộp","Trường mẫu giáo thường có ngày mang cơm hộp; nhà trẻ cũng yêu cầu vào ngày dã ngoại. Hãy làm món nhỏ vừa miệng để con tự ăn được.",["Xem lịch của trường để biết ngày mang cơm hộp","Có thể là món ăn thường ngày ở nhà, không cần đặc biệt"]],
+ ne:["घरबाट लैजाने खाना","किन्डरगार्टेनमा प्रायः घरबाट खाना लैजाने दिन हुन्छ; नर्सरीमा पनि घुमघामका दिन चाहिन्छ। बच्चाले आफैँ खान सक्ने सानो आकारमा बनाउनुहोस्।",["खाना लैजाने दिन तालिकामा हेर्नुहोस्","घरमा खाने खाना नै भए पुग्छ, विशेष चाहिँदैन"]],
+ tl:["Baon (obentō)","Madalas may araw ng baon sa kindergarten, at nagpapabaon din ang nursery kapag may field trip. Gawing maliliit ang pagkain para kayang kainin ng bata nang mag-isa.",["Tingnan sa kalendaryo ang mga araw ng baon","Puwede na ang karaniwang pagkain ninyo sa bahay; hindi kailangang espesyal"]],
+ zh:["便当","幼儿园常有带便当的日子，保育园在远足等日子也需要带。请做成孩子自己容易吃的大小。",["在园的日程表上确认带便当的日子","带家里平时吃的饭菜就可以，不需要特别准备"]],
+ idn:["Bekal makan","TK sering punya hari bekal, dan tempat penitipan anak juga memintanya saat ada acara jalan-jalan. Buat makanan berukuran kecil agar anak bisa makan sendiri.",["Periksa hari bekal di kalender","Boleh makanan rumah sehari-hari; tidak perlu yang khusus"]],
+ ko:["도시락","유치원은 도시락을 가져가는 날이 많고, 어린이집도 소풍 날에는 도시락이 필요합니다. 아이가 혼자 먹기 쉬운 크기로 만듭니다.",["도시락 날을 일정표에서 확인합니다","집에서 먹는 음식이면 됩니다. 특별한 것은 필요 없습니다"]]},
+{id:"tsuenbag",s:"en",c:"items",ja:"通園バッグ",y:"つうえんばっぐ",r:"tsūen baggu",p:"🎒",
+ ja_:["園に 行く ときの かばん","毎日の 持ち物を 入れる かばんです。園で きまった かばんが ある ところと、自由な ところが あります。",["きまった かばんが あるか、園に 聞きます","子どもが 自分で 開けられる かばんに します"]],
+ en:["Bag for nursery or kindergarten","The bag for your child's daily things. Some places have a set bag; others let you choose.",["Ask whether there is a set bag","Choose one your child can open alone"]],
+ vi:["Cặp đi nhà trẻ, mẫu giáo","Cặp đựng đồ dùng hằng ngày của con. Có nơi quy định mẫu cặp, có nơi cho chọn tự do.",["Hỏi xem có mẫu cặp quy định không","Chọn loại con tự mở được"]],
+ ne:["नर्सरी वा किन्डरगार्टेन जाने झोला","बच्चाको दैनिक सामान राख्ने झोला। कतै तोकिएको झोला हुन्छ, कतै आफैँ छान्न पाइन्छ।",["तोकिएको झोला छ कि सोध्नुहोस्","बच्चाले आफैँ खोल्न सक्ने झोला रोज्नुहोस्"]],
+ tl:["Bag para sa nursery o kindergarten","Bag para sa mga gamit ng bata araw-araw. May mga lugar na may takdang bag; sa iba, ikaw ang pipili.",["Itanong kung may takdang bag","Pumili ng kayang buksan ng bata nang mag-isa"]],
+ zh:["入园书包","装孩子每天用品的包。有的园有指定的包，有的可以自由选择。",["问清是否有指定的包","选孩子自己能打开的包"]],
+ idn:["Tas untuk penitipan atau TK","Tas untuk barang harian anak. Ada tempat yang menentukan tasnya, ada yang membebaskan.",["Tanyakan apakah ada tas yang ditentukan","Pilih yang bisa dibuka anak sendiri"]],
+ ko:["등원 가방","매일 준비물을 넣는 가방입니다. 정해진 가방이 있는 원도 있고 자유인 원도 있습니다.",["정해진 가방이 있는지 원에 물어봅니다","아이가 혼자 열 수 있는 가방으로 합니다"]]},
+{id:"toen",s:"en",c:"daily",ja:"登園・降園",y:"とうえん・こうえん",r:"tōen / kōen",p:"🕘",
+ ja_:["園に 行く こと・園から 帰る こと","朝 園に 行く ことを 登園、帰る ことを 降園と 言います。時間が きまって います。保育園では、朝 体温を はかって 知らせます。",["登園と 降園の 時間を たしかめます","朝、子どもの 体温と ようすを 先生に 伝えます"]],
+ en:["Arriving / going home","Arriving in the morning is called tōen and going home is kōen. The times are fixed. At nurseries you take your child's temperature in the morning and report it.",["Check the arrival and going-home times","In the morning, tell the teacher your child's temperature and condition"]],
+ vi:["Đến trường / ra về","Buổi sáng đến trường gọi là tōen, ra về gọi là kōen. Giờ giấc được quy định. Ở nhà trẻ, buổi sáng bạn đo nhiệt độ cho con và báo lại.",["Kiểm tra giờ đến và giờ về","Buổi sáng, báo cho giáo viên nhiệt độ và tình trạng của con"]],
+ ne:["आउने / फर्कने","बिहान आउनुलाई tōen र घर फर्कनुलाई kōen भनिन्छ। समय तोकिएको हुन्छ। नर्सरीमा बिहान बच्चाको ज्वरो नापेर जानकारी दिनुपर्छ।",["आउने र फर्कने समय बुझ्नुहोस्","बिहान बच्चाको तापक्रम र अवस्था शिक्षकलाई भन्नुहोस्"]],
+ tl:["Pagpasok / pag-uwi (tōen / kōen)","Ang pagpasok sa umaga ay tinatawag na tōen at ang pag-uwi ay kōen. May takdang oras ang mga ito. Sa nursery, kukunin mo ang temperatura ng anak sa umaga at ipapaalam ito.",["Alamin ang oras ng pagpasok at pag-uwi","Sa umaga, sabihin sa teacher ang temperatura at kalagayan ng anak"]],
+ zh:["入园／离园","早上到园叫“登园”，回家叫“降园”，时间是固定的。保育园要求早上给孩子量体温并告知老师。",["确认入园和离园的时间","早上把孩子的体温和状态告诉老师"]],
+ idn:["Datang / pulang","Datang di pagi hari disebut tōen dan pulang disebut kōen. Jamnya sudah ditentukan. Di tempat penitipan, pagi hari Anda mengukur suhu badan anak dan melaporkannya.",["Periksa jam datang dan jam pulang","Pagi hari, sampaikan suhu badan dan keadaan anak kepada guru"]],
+ ko:["등원·하원","아침에 원에 가는 것을 등원, 돌아가는 것을 하원이라고 합니다. 시간이 정해져 있습니다. 어린이집에서는 아침에 체온을 재서 알립니다.",["등원과 하원 시간을 확인합니다","아침에 아이의 체온과 상태를 선생님께 전합니다"]]},
+{id:"sogei",s:"en",c:"daily",ja:"送り迎え",y:"おくりむかえ",r:"okuri-mukae",p:"🚲",
+ ja_:["保護者が 園まで つれて 行く・むかえに 行く こと","園では、保護者が 毎日 子どもを つれて 行き、むかえに 行きます。いつもと ちがう 人が むかえに 行く ときは、前に 園に 知らせます。",["むかえに 行く 人と 時間を 園に 伝えます","おくれる ときは、かならず 電話を します"]],
+ en:["Drop-off and pick-up","A parent brings the child every day and comes to pick them up. If someone different will pick up your child, tell the nursery or kindergarten beforehand.",["Tell them who will pick up and at what time","If you will be late, always phone"]],
+ vi:["Đưa đón","Mỗi ngày phụ huynh đưa con đến và đón con về. Nếu người khác đến đón, phải báo trước cho trường.",["Báo cho trường biết ai đến đón và mấy giờ","Nếu đến muộn, nhất định phải gọi điện"]],
+ ne:["पुर्‍याउने र लिन जाने","हरेक दिन अभिभावकले बच्चालाई पुर्‍याउने र लिन जाने गर्नुपर्छ। अरू कोही लिन जाने भए पहिले नै खबर गर्नुहोस्।",["को र कति बजे लिन आउने भन्नुहोस्","ढिलो हुने भए अनिवार्य फोन गर्नुहोस्"]],
+ tl:["Hatid-sundo","Araw-araw, inihahatid at sinusundo ng magulang ang bata. Kung ibang tao ang susundo, sabihan muna ang nursery o kindergarten.",["Sabihin kung sino ang susundo at anong oras","Kapag male-late ka, siguraduhing tumawag"]],
+ zh:["接送","每天由家长送孩子入园并接回家。如果换别人来接，要提前告诉园方。",["告诉园方谁来接、几点来接","来晚时一定要打电话"]],
+ idn:["Antar-jemput","Setiap hari orang tua mengantar dan menjemput anak. Jika orang lain yang menjemput, beri tahu tempat penitipan atau TK sebelumnya.",["Sampaikan siapa yang menjemput dan jam berapa","Jika terlambat, selalu telepon"]],
+ ko:["등하원 (데려다주기·데리러 가기)","매일 보호자가 아이를 데려다주고 데리러 갑니다. 평소와 다른 사람이 데리러 갈 때는 미리 원에 알립니다.",["데리러 가는 사람과 시간을 원에 전합니다","늦을 때는 반드시 전화합니다"]]},
+{id:"enrenraku",au:"renrakucho",s:"en",c:"contact",ja:"連絡帳",y:"れんらくちょう",r:"renrakuchō",p:"📒",
+ ja_:["園と 家の ノート","保育園では、家での ようす（体温、食事、ねた 時間など）を 毎日 書いて 出します。園からも、その 日の ようすが 書いて あります。アプリの 園も あります。",["毎朝、体温と 家での ようすを 書きます","日本語が むずかしい ときは、書き方を 先生に 相談します"]],
+ en:["Daily notebook","At nurseries you write a short note every day about your child at home (temperature, meals, sleep), and the staff write back about the day. Some use an app instead.",["Each morning, write the temperature and how your child was at home","If writing Japanese is hard, ask the teacher how you can do it"]],
+ vi:["Sổ liên lạc hằng ngày","Ở nhà trẻ, mỗi ngày bạn ghi tình hình của con ở nhà (nhiệt độ, bữa ăn, giấc ngủ), và giáo viên ghi lại tình hình trong ngày. Có nơi dùng ứng dụng.",["Mỗi sáng, ghi nhiệt độ và tình hình của con ở nhà","Nếu khó viết tiếng Nhật, hãy hỏi giáo viên cách ghi"]],
+ ne:["दैनिक सम्पर्क कापी","नर्सरीमा हरेक दिन घरमा बच्चाको अवस्था (तापक्रम, खाना, सुताइ) लेखेर बुझाउनुपर्छ, र शिक्षकले दिनभरको अवस्था लेख्छन्। कतै एप प्रयोग हुन्छ।",["हरेक बिहान तापक्रम र घरको अवस्था लेख्नुहोस्","जापानीमा लेख्न गाह्रो भए कसरी लेख्ने शिक्षकसँग सल्लाह गर्नुहोस्"]],
+ tl:["Daily notebook (renrakuchō)","Sa nursery, araw-araw mong isusulat ang kalagayan ng anak sa bahay (temperatura, kinain, tulog), at isusulat din ng mga teacher ang nangyari sa buong araw. May mga nursery na app ang gamit.",["Tuwing umaga, isulat ang temperatura at kalagayan ng anak sa bahay","Kung nahihirapan kang magsulat sa Japanese, itanong sa teacher kung paano"]],
+ zh:["每日联络本","在保育园，家长每天要写孩子在家的情况（体温、饮食、睡眠），老师也会写当天在园的情况。有的园用应用代替。",["每天早上写体温和孩子在家的情况","用日语写有困难时，和老师商量怎么写"]],
+ idn:["Buku penghubung harian","Di tempat penitipan, setiap hari Anda menulis keadaan anak di rumah (suhu badan, makan, tidur), dan pengasuh menulis keadaan anak hari itu. Ada yang memakai aplikasi.",["Setiap pagi, tulis suhu badan dan keadaan anak di rumah","Jika sulit menulis bahasa Jepang, tanyakan caranya kepada guru"]],
+ ko:["알림장 (원)","어린이집에서는 집에서의 모습(체온, 식사, 잠잔 시간 등)을 매일 적어 냅니다. 원에서도 그날의 모습을 적어 줍니다. 앱을 쓰는 원도 있습니다.",["매일 아침 체온과 집에서의 모습을 적습니다","일본어가 어려우면 쓰는 방법을 선생님과 상담합니다"]]},
+{id:"nyuenshiki",s:"en",c:"events",ja:"入園式",y:"にゅうえんしき",r:"nyūenshiki",p:"🌷",
+ ja_:["園に 入る ときの 式","4月に あります。保護者も いっしょに 行きます。きれいな ふくを 着る 人が 多いです。",["保護者も 行きます","スリッパを 持って 行きます"]],
+ en:["Entrance ceremony","Held in April to welcome new children. Parents attend with the child, and most people dress formally.",["Parents attend with the child","Bring indoor slippers"]],
+ vi:["Lễ nhập học mầm non","Tổ chức vào tháng 4 để chào đón các bé mới. Phụ huynh cùng dự và thường mặc trang phục lịch sự.",["Phụ huynh đi cùng con","Mang theo dép đi trong nhà"]],
+ ne:["भर्ना समारोह","अप्रिलमा नयाँ बच्चालाई स्वागत गर्ने समारोह। अभिभावक पनि सँगै जान्छन्, धेरैले औपचारिक लुगा लगाउँछन्।",["अभिभावक पनि सँगै जानुहोस्","भित्र लगाउने चप्पल लैजानुहोस्"]],
+ tl:["Entrance ceremony (seremonya sa unang pagpasok)","Ginaganap tuwing Abril para i-welcome ang mga bagong bata. Kasama ang magulang at karaniwang naka-pormal.",["Kasama ng anak ang magulang","Magdala ng indoor slippers"]],
+ zh:["入园典礼","4月举行的欢迎新入园孩子的典礼。家长一起参加，多数人穿正式服装。",["家长陪孩子一起参加","请自带室内拖鞋"]],
+ idn:["Upacara masuk","Diadakan bulan April untuk menyambut anak baru. Orang tua ikut hadir dan kebanyakan berpakaian formal.",["Orang tua hadir bersama anak","Bawa sandal dalam ruangan"]],
+ ko:["입학식·입소식","4월에 새로 들어오는 아이를 환영하는 식입니다. 보호자도 함께 가며 정장을 입는 사람이 많습니다.",["보호자도 함께 갑니다","실내 슬리퍼를 가져갑니다"]]},
+{id:"sotsuenshiki",s:"en",c:"events",ja:"卒園式",y:"そつえんしき",r:"sotsuenshiki",p:"🎓",
+ ja_:["園を おわる ときの 式","3月に、小学校に 入る 前の 子どもの ために あります。保護者も 行きます。",["保護者も 行きます。きれいな ふくを 着る 人が 多いです","スリッパを 持って 行きます"]],
+ en:["Graduation from nursery or kindergarten","Held in March for children about to start elementary school. Parents attend.",["Parents attend, and most people dress formally","Bring indoor slippers"]],
+ vi:["Lễ ra trường mầm non","Tổ chức vào tháng 3 cho các bé sắp vào tiểu học. Phụ huynh cùng dự.",["Phụ huynh tham dự, thường mặc trang phục lịch sự","Mang theo dép đi trong nhà"]],
+ ne:["बिदाइ समारोह","प्राथमिक विद्यालय जान लागेका बच्चाका लागि मार्चमा हुन्छ। अभिभावक पनि जान्छन्।",["अभिभावक पनि जानुहोस्, धेरैले औपचारिक लुगा लगाउँछन्","भित्र लगाउने चप्पल लैजानुहोस्"]],
+ tl:["Graduation sa nursery o kindergarten","Ginaganap tuwing Marso para sa mga batang papasok na sa elementary. Dumadalo ang mga magulang.",["Dumadalo ang magulang, at karaniwang naka-pormal","Magdala ng indoor slippers"]],
+ zh:["毕业典礼（幼儿园、保育园）","3月为即将上小学的孩子举行。家长也参加。",["家长也参加，多数人穿正式服装","请自带室内拖鞋"]],
+ idn:["Upacara kelulusan TK atau penitipan","Diadakan bulan Maret untuk anak yang akan masuk SD. Orang tua ikut hadir.",["Orang tua hadir, dan kebanyakan berpakaian formal","Bawa sandal dalam ruangan"]],
+ ko:["졸업식 (유치원·어린이집)","3월에 초등학교에 들어가기 전의 아이들을 위해 엽니다. 보호자도 참석합니다.",["보호자도 갑니다. 정장을 입는 사람이 많습니다","실내 슬리퍼를 가져갑니다"]]},
+{id:"happyokai",s:"en",c:"events",ja:"発表会",y:"はっぴょうかい",r:"happyōkai",p:"🎭",
+ ja_:["うたや げきを 見せる 行事","子どもが うた、ダンス、げきを 保護者に 見せます。「おゆうぎ会」「生活発表会」と よぶ 園も あります。",["日と 時間、着る ふくを おたよりで たしかめます","写真や ビデオの きまりを たしかめます"]],
+ en:["Children's performance day","Children perform songs, dances and short plays for their families. It may also be called oyūgi-kai or seikatsu happyōkai.",["Check the date, time and what your child should wear","Check the rules about photos and video"]],
+ vi:["Buổi biểu diễn của các bé","Các bé hát, múa, diễn kịch cho gia đình xem. Có nơi gọi là oyūgi-kai hoặc seikatsu happyōkai.",["Xem thông báo về ngày giờ và trang phục của con","Kiểm tra quy định về chụp ảnh, quay phim"]],
+ ne:["बालबालिकाको प्रस्तुति कार्यक्रम","बच्चाहरूले गीत, नाच र नाटक परिवारलाई देखाउँछन्। कतै यसलाई oyūgi-kai वा seikatsu happyōkai भनिन्छ।",["मिति, समय र लगाउने लुगा सूचनामा हेर्नुहोस्","फोटो र भिडियोको नियम बुझ्नुहोस्"]],
+ tl:["Presentation day ng mga bata (happyōkai)","Kumakanta, sumasayaw at umaarte ang mga bata para sa pamilya. Tinatawag din itong oyūgi-kai o seikatsu happyōkai.",["Tingnan sa abiso ang petsa, oras at isusuot ng anak","Alamin ang rules sa pagkuha ng litrato at video"]],
+ zh:["汇报演出","孩子们为家人表演唱歌、跳舞和短剧。有的园叫“游戏会”或“生活发表会”。",["看通知确认日期、时间和孩子的服装","确认拍照和录像的规定"]],
+ idn:["Pentas anak","Anak-anak menampilkan lagu, tarian, dan drama pendek untuk keluarga. Ada yang menyebutnya oyūgi-kai atau seikatsu happyōkai.",["Periksa tanggal, jam, dan pakaian anak di surat pemberitahuan","Periksa aturan tentang foto dan video"]],
+ ko:["발표회","아이들이 노래, 춤, 연극을 가족에게 보여 줍니다. ‘오유기카이’나 ‘생활 발표회’라고 부르는 원도 있습니다.",["날짜와 시간, 입을 옷을 안내문에서 확인합니다","사진과 영상 촬영 규칙을 확인합니다"]]},
+{id:"hoikusankan",s:"en",c:"events",ja:"保育参観",y:"ほいくさんかん",r:"hoiku sankan",p:"👀",
+ ja_:["保護者が 園の ようすを 見る 日","保護者が 園に 行って、子どもが あそんだり 活動したり する ようすを 見ます。",["行ける ときは 行きます。行けなくても だいじょうぶです","スリッパを 持って 行きます"]],
+ en:["Open day for parents","Parents visit and watch the children play and take part in activities.",["Come if you can. It is OK if you cannot","Bring indoor slippers"]],
+ vi:["Ngày phụ huynh dự giờ","Phụ huynh đến xem các bé chơi và tham gia hoạt động.",["Hãy đến nếu có thể. Không đến được cũng không sao","Mang theo dép đi trong nhà"]],
+ ne:["अभिभावक अवलोकन दिन","अभिभावक गएर बच्चाहरू खेलेको र गतिविधि गरेको हेर्छन्।",["सकेमा जानुहोस्। जान नसके पनि ठीक छ","भित्र लगाउने चप्पल लैजानुहोस्"]],
+ tl:["Araw ng pagbisita ng magulang (hoiku sankan)","Bumibisita ang mga magulang para panoorin ang mga bata habang naglalaro at may activity.",["Pumunta kung kaya. Okay lang kung hindi","Magdala ng indoor slippers"]],
+ zh:["保育参观日","家长到园里观看孩子玩耍和活动的情况。",["能去就去，去不了也没关系","请自带室内拖鞋"]],
+ idn:["Hari kunjungan orang tua","Orang tua datang dan melihat anak-anak bermain serta berkegiatan.",["Datanglah jika bisa. Tidak apa-apa jika tidak bisa","Bawa sandal dalam ruangan"]],
+ ko:["보육 참관","보호자가 원에 가서 아이들이 놀고 활동하는 모습을 봅니다.",["갈 수 있으면 갑니다. 못 가도 괜찮습니다","실내 슬리퍼를 가져갑니다"]]},
+{id:"narashi",s:"en",c:"contact",ja:"慣らし保育",y:"ならしほいく",r:"narashi hoiku",p:"🐣",
+ ja_:["園に 少しずつ なれる 期間","入園して すぐは、みじかい 時間から はじめて、少しずつ 長く します。1〜2週間 かかる ことが 多いです。",["はじめの 何日かは、早く むかえに 行きます。仕事の 予定を あけて おきます","毎日の むかえの 時間を 園に 聞きます"]],
+ en:["Settling-in period","Right after starting, your child stays only a short time and the hours are lengthened little by little. It often takes one to two weeks.",["For the first days you pick up early, so keep your work schedule free","Ask the nursery each day's pick-up time"]],
+ vi:["Giai đoạn làm quen","Mới vào trường, con chỉ ở lại thời gian ngắn rồi tăng dần. Thường mất 1–2 tuần.",["Những ngày đầu phải đón sớm, hãy sắp xếp công việc","Hỏi nhà trẻ giờ đón của từng ngày"]],
+ ne:["बानी पार्ने अवधि","भर्ना भएलगत्तै बच्चालाई छोटो समय मात्र राखिन्छ र बिस्तारै समय बढाइन्छ। प्रायः १–२ हप्ता लाग्छ।",["सुरुका केही दिन चाँडै लिन जानुपर्छ, कामको समय खाली राख्नुहोस्","हरेक दिनको लिन जाने समय सोध्नुहोस्"]],
+ tl:["Panahon ng pag-a-adjust (narashi hoiku)","Sa simula, maikling oras lang muna ang bata sa nursery at unti-unti itong pinahahaba. Kadalasang inaabot ng isa hanggang dalawang linggo.",["Sa mga unang araw, maaga ang sundo kaya ayusin nang maaga ang schedule mo sa trabaho","Itanong ang oras ng sundo sa bawat araw"]],
+ zh:["适应期保育","刚入园时先只待很短时间，再一点一点延长。一般需要1～2周。",["最初几天要早接孩子，请提前安排好工作","向园方确认每天的接孩子时间"]],
+ idn:["Masa penyesuaian","Di awal masuk, anak hanya dititipkan sebentar lalu waktunya diperpanjang sedikit demi sedikit. Biasanya butuh 1–2 minggu.",["Pada hari-hari pertama jemput lebih awal, jadi kosongkan jadwal kerja","Tanyakan jam jemput setiap harinya"]],
+ ko:["적응 보육","원에 다니기 시작한 직후에는 짧은 시간부터 시작해 조금씩 늘립니다. 1~2주 정도 걸리는 경우가 많습니다.",["처음 며칠은 일찍 데리러 갑니다. 일 일정을 비워 둡니다","매일 데리러 가는 시간을 원에 물어봅니다"]]},
+{id:"encho",s:"en",c:"contact",ja:"延長保育",y:"えんちょうほいく",r:"enchō hoiku",p:"🕕",
+ ja_:["きまった 時間より 長く あずかる こと","仕事などで むかえが おそく なる とき、きまった 時間の あとも あずかって もらえます。申し込みと お金が ひつようです。幼稚園では「あずかり保育」と 言います。",["使える 時間と お金、申し込みの 方法を 園に 聞きます","使う 日は、前に 園に 知らせます"]],
+ en:["Extended-hours care","If work makes your pick-up late, your child can stay after the regular hours. You need to apply and pay a fee. At kindergartens it is called azukari hoiku.",["Ask about the hours, the fee and how to apply","Tell them in advance on days you will use it"]],
+ vi:["Giữ trẻ ngoài giờ","Khi phải đón muộn vì công việc, con có thể ở lại sau giờ quy định. Cần đăng ký và trả phí. Ở trường mẫu giáo gọi là azukari hoiku.",["Hỏi về giờ giấc, phí và cách đăng ký","Báo trước những ngày bạn sẽ dùng"]],
+ ne:["थप समयको हेरचाह","कामले गर्दा लिन ढिलो हुने भए तोकिएको समयपछि पनि बच्चालाई राखिदिन्छन्। आवेदन र शुल्क चाहिन्छ। किन्डरगार्टेनमा यसलाई azukari hoiku भनिन्छ।",["समय, शुल्क र आवेदनको तरिका सोध्नुहोस्","प्रयोग गर्ने दिन पहिले नै खबर गर्नुहोस्"]],
+ tl:["Extended na oras ng pag-aalaga (enchō hoiku)","Kung male-late ang sundo dahil sa trabaho, puwedeng manatili ang bata pagkalampas ng takdang oras. Kailangang mag-apply at may bayad. Sa kindergarten, tinatawag itong azukari hoiku.",["Itanong ang oras, bayad at kung paano mag-apply","Sabihan sila nang maaga sa mga araw na gagamitin mo ito"]],
+ zh:["延长保育","因工作等原因接孩子晚时，可以在规定时间之后继续托管。需要申请并交费。幼儿园叫“预托保育”(azukari hoiku)。",["向园方询问可用时间、费用和申请方法","要使用的日子请提前告诉园方"]],
+ idn:["Penitipan jam tambahan","Jika penjemputan terlambat karena pekerjaan, anak bisa dititipkan setelah jam biasa. Perlu mendaftar dan membayar. Di TK disebut azukari hoiku.",["Tanyakan jam, biaya, dan cara mendaftarnya","Beri tahu sebelumnya pada hari Anda memakainya"]],
+ ko:["연장 보육","일 때문에 데리러 가는 시간이 늦을 때 정해진 시간 후에도 맡길 수 있습니다. 신청과 비용이 필요합니다. 유치원에서는 ‘아즈카리 보육’이라고 합니다.",["이용 시간과 비용, 신청 방법을 원에 물어봅니다","이용하는 날은 미리 원에 알립니다"]]},
+{id:"hoikuryo",s:"en",c:"contact",ja:"保育料",y:"ほいくりょう",r:"hoikuryō",p:"💴",
+ ja_:["園に はらう お金","3さいから 5さいの クラスは、収入に かんけいなく 保育料が 無料です。とちゅうで 3さいに なった 子どもは、次の 4月から 無料に なります（幼稚園は 3さいの たんじょうびから）。0さいから 2さいの クラスは、市民税の 金額で きまります（税金が かからない 家庭は 無料）。久留米市では、3人目からの 子どもは 0さいから 無料です。給食や 延長保育の お金は、べつに かかる ことが あります。",["じぶんの 家庭が いくらに なるか、園か 市役所に 聞きます","口座の 手続きの 紙を 出します"]],
+ en:["Nursery and kindergarten fees","For the classes for ages 3 to 5, the regular fee is free whatever your income. A child who turns 3 during the year becomes free from the following April (at kindergartens, from the 3rd birthday). For the classes for ages 0 to 2, it depends on your city tax amount, and households exempt from resident tax pay nothing. In Kurume, the third child and later are free from age 0. Lunch and extended hours may cost extra.",["Ask the nursery, kindergarten or city hall what your household will pay","Submit the bank transfer form"]],
+ vi:["Học phí mầm non","Với lớp từ 3 đến 5 tuổi, học phí thông thường được miễn dù thu nhập thế nào. Trẻ tròn 3 tuổi giữa năm sẽ được miễn từ tháng 4 năm sau (ở trường mẫu giáo thì từ ngày sinh nhật 3 tuổi). Với lớp từ 0 đến 2 tuổi, học phí tùy theo mức thuế thị dân; hộ được miễn thuế cư trú thì không phải đóng. Ở Kurume, con thứ ba trở đi được miễn từ 0 tuổi. Tiền ăn và giữ ngoài giờ có thể tính riêng.",["Hỏi trường hoặc tòa thị chính xem gia đình bạn phải đóng bao nhiêu","Nộp giấy đăng ký trừ tiền qua tài khoản"]],
+ ne:["हेरचाह शुल्क","३ देखि ५ वर्षका कक्षाको नियमित शुल्क आम्दानी जति भए पनि निःशुल्क हुन्छ। वर्षको बीचमा ३ वर्ष पुगेको बच्चालाई अर्को अप्रिलदेखि निःशुल्क हुन्छ (किन्डरगार्टेनमा ३ वर्ष पुगेको दिनदेखि)। ० देखि २ वर्षका कक्षाको शुल्क नगर करको रकमअनुसार तय हुन्छ; आवास कर नलाग्ने परिवारलाई निःशुल्क। कुरुमेमा तेस्रो र त्यसपछिका बच्चालाई ० वर्षदेखि नै निःशुल्क हुन्छ। खाना र थप समयको शुल्क छुट्टै लाग्न सक्छ।",["आफ्नो परिवारले कति तिर्नुपर्छ त्यहीँ वा नगर कार्यालयमा सोध्नुहोस्","बैंक खाताको फारम बुझाउनुहोस्"]],
+ tl:["Bayad sa nursery at kindergarten","Para sa mga klase ng edad 3 hanggang 5, libre ang regular na bayad kahit magkano ang kita. Ang batang nag-3 taong gulang sa kalagitnaan ng taon ay libre simula sa susunod na Abril (sa kindergarten, simula sa ika-3 birthday). Para sa mga klase ng edad 0 hanggang 2, depende ito sa halaga ng city tax ninyo; libre para sa mga pamilyang exempted sa resident tax. Sa Kurume, libre mula edad 0 ang pangatlong anak at mga susunod pa. Maaaring may hiwalay na bayad ang lunch at extended na oras.",["Itanong sa nursery, kindergarten o city hall kung magkano ang babayaran ng inyong pamilya","Ipasa ang form para sa auto-debit sa bank account"]],
+ zh:["保育费","3岁到5岁的班级，不论收入多少，通常的保育费免费。年度中途满3岁的孩子，从下一个4月起免费（幼儿园从满3岁当天起）。0岁到2岁的班级按市民税金额决定，免缴住民税的家庭免费。在久留米市，第三个及以后的孩子从0岁起免费。午餐费和延长保育费可能另收。",["向园方或市政府询问自己家需要交多少","提交银行扣款手续的表格"]],
+ idn:["Biaya penitipan dan TK","Untuk kelas usia 3 sampai 5 tahun, biaya reguler gratis berapa pun penghasilan Anda. Anak yang genap 3 tahun di tengah tahun gratis mulai April berikutnya (di TK, sejak ulang tahun ke-3). Untuk kelas usia 0 sampai 2 tahun, biayanya ditentukan oleh jumlah pajak kota; keluarga yang bebas pajak penduduk tidak membayar. Di Kurume, anak ketiga dan seterusnya gratis sejak usia 0. Makan siang dan jam tambahan mungkin dibayar terpisah.",["Tanyakan ke tempat penitipan, TK, atau balai kota berapa yang harus dibayar keluarga Anda","Serahkan formulir rekening bank"]],
+ ko:["보육료","3세부터 5세 반은 소득과 관계없이 기본 보육료가 무료입니다. 연도 중간에 3세가 된 아이는 다음 4월부터 무료입니다(유치원은 만 3세가 된 날부터). 0세부터 2세 반은 시민세 금액에 따라 정해지며, 주민세 비과세 가구는 무료입니다. 구루메시에서는 셋째 아이부터 0세부터 무료입니다. 급식비와 연장 보육료는 따로 들 수 있습니다.",["우리 가정이 얼마를 내는지 원이나 시청에 물어봅니다","계좌 이체 신청서를 냅니다"]]},
+{id:"omukae",s:"en",c:"contact",ja:"お迎えの連絡",y:"おむかえのれんらく",r:"omukae no renraku",p:"📞",
+ ja_:["園から「むかえに 来て ください」と 電話が 来る こと","園で 熱が 出たり（37.5℃ 以上が 多い）、ぐあいが わるく なったり すると、園から 電話が 来ます。保護者は できるだけ 早く むかえに 行きます。",["園からの 電話に 出られる ように して おきます","行けない ときに むかえを たのめる 人を、前に きめて おきます"]],
+ en:["Call to pick up your child","If your child gets a fever (often 37.5°C or higher) or feels unwell, the nursery or kindergarten phones you. A parent comes to pick the child up as soon as possible.",["Make sure you can answer calls from them","Decide in advance who can pick up when you cannot"]],
+ vi:["Cuộc gọi yêu cầu đón con","Khi con bị sốt (thường từ 37,5°C trở lên) hoặc không khỏe, trường sẽ gọi điện. Phụ huynh đến đón con càng sớm càng tốt.",["Luôn để ý điện thoại để nghe được cuộc gọi của trường","Chuẩn bị trước người có thể đón thay khi bạn không đi được"]],
+ ne:["बच्चा लिन आउन गरिने फोन","बच्चालाई ज्वरो आएमा (प्रायः ३७.५°C वा बढी) वा बिसन्चो भएमा त्यहाँबाट फोन आउँछ। अभिभावक सकेसम्म चाँडो लिन जानुपर्छ।",["त्यहाँबाट आउने फोन उठाउन सक्ने गरी बस्नुहोस्","आफू जान नसक्दा लिन जान सक्ने व्यक्ति पहिले नै तय गर्नुहोस्"]],
+ tl:["Tawag para sunduin ang anak","Kapag nilagnat ang anak (kadalasan 37.5°C pataas) o masama ang pakiramdam, tatawagan ka ng nursery o kindergarten. Kailangang sunduin ng magulang ang anak sa lalong madaling panahon.",["Siguraduhing masasagot mo ang tawag nila","Pagpasyahan nang maaga kung sino ang puwedeng sumundo kapag hindi ka makakapunta"]],
+ zh:["接孩子的电话通知","孩子在园里发烧（多为37.5℃以上）或身体不舒服时，园方会打电话来。家长要尽快去接。",["保持能接到园方电话的状态","事先定好自己去不了时可以代接的人"]],
+ idn:["Telepon untuk menjemput anak","Jika anak demam (biasanya 37,5°C atau lebih) atau tidak enak badan, tempat penitipan atau TK akan menelepon. Orang tua menjemput anak secepat mungkin.",["Pastikan Anda bisa menerima telepon dari mereka","Tentukan lebih dulu siapa yang bisa menjemput saat Anda tidak bisa"]],
+ ko:["하원 요청 전화","원에서 열이 나거나(37.5℃ 이상인 경우가 많음) 몸이 안 좋으면 원에서 전화가 옵니다. 보호자는 가능한 한 빨리 데리러 갑니다.",["원에서 오는 전화를 받을 수 있게 해 둡니다","갈 수 없을 때 대신 데리러 갈 사람을 미리 정해 둡니다"]]},
+{id:"kyokasho",s:"en",c:"contact",ja:"登園許可証",y:"とうえんきょかしょう",r:"tōen kyokashō",p:"📋",
+ ja_:["病気の あとに 園に 行く ための 紙","インフルエンザなどの うつる 病気の あとは、医者が「もう 行って いい」と 書いた 紙が いります。保護者が 書く 紙（登園届）の 園も あります。",["病気の 名前を 園に 知らせて、いる 紙を 聞きます","病院で 紙を 書いて もらって、園に 出します"]],
+ en:["Return-to-nursery certificate","After an infectious illness such as flu, you need a form from the doctor saying your child may return. Some places use a form the parent fills in (tōen-todoke).",["Tell them the name of the illness and ask which form is needed","Have the clinic fill in the form and hand it in"]],
+ vi:["Giấy cho phép đi học lại","Sau khi mắc bệnh truyền nhiễm như cúm, cần giấy của bác sĩ xác nhận con có thể đi học lại. Có nơi dùng giấy do phụ huynh tự điền (tōen-todoke).",["Báo tên bệnh cho trường và hỏi cần loại giấy nào","Nhờ phòng khám điền giấy rồi nộp cho trường"]],
+ ne:["फर्कन अनुमति पत्र","फ्लु जस्ता सर्ने रोगपछि बच्चा फेरि जान सक्छ भनी डाक्टरले लेखेको कागज चाहिन्छ। कतै अभिभावकले भर्ने फारम (tōen-todoke) प्रयोग हुन्छ।",["रोगको नाम भनेर कुन कागज चाहिन्छ सोध्नुहोस्","क्लिनिकमा कागज भराएर बुझाउनुहोस्"]],
+ tl:["Sertipiko na puwede nang pumasok ulit","Pagkatapos ng nakakahawang sakit gaya ng flu, kailangan ng form mula sa doktor na nagsasabing puwede nang pumasok ulit ang anak. May mga lugar na form na sinusulatan ng magulang (tōen-todoke) ang gamit.",["Sabihin ang pangalan ng sakit at itanong kung anong form ang kailangan","Ipasulat sa clinic ang form at ipasa"]],
+ zh:["返园许可证明","得了流感等传染病之后，需要医生开具“可以返园”的证明。有的园使用家长填写的表格（登园届）。",["把病名告诉园方，并问清需要哪种表格","请医院填写后交给园方"]],
+ idn:["Surat izin masuk kembali","Setelah sakit menular seperti flu, perlu surat dari dokter bahwa anak boleh masuk kembali. Ada tempat yang memakai formulir isian orang tua (tōen-todoke).",["Sampaikan nama penyakitnya dan tanyakan formulir yang diperlukan","Minta klinik mengisi formulir lalu serahkan"]],
+ ko:["등원 허가서","독감 등 옮는 병에 걸린 뒤에는 의사가 ‘이제 가도 된다’고 쓴 서류가 필요합니다. 보호자가 쓰는 서류(등원 신고서)를 쓰는 원도 있습니다.",["병명을 원에 알리고 필요한 서류를 물어봅니다","병원에서 서류를 받아 원에 냅니다"]]}
+);
+/* nursery/kindergarten versions of words that also exist for school (au = the recording they share) */
+WORDS.push(
+{id:"e_uwagutsu",au:"uwagutsu",s:"en",c:"items",ja:"上靴",y:"うわぐつ",r:"uwagutsu",p:"svg:uwagutsu",
+ ja_:["園の 中で はく くつ","園の 中では 外の くつを ぬいで、うわぐつを はきます。はだしで すごす 園も あります。",["いるか どうか、園に 聞きます","なまえを 書きます。金曜日に 持って 帰ったら 洗います"]],
+ en:["Indoor shoes","Children take off their outdoor shoes and wear these inside. Some nurseries and kindergartens have children go barefoot instead.",["Ask whether they are needed","Write the name on them, and wash them when they come home on Friday"]],
+ vi:["Giày đi trong lớp","Trẻ cởi giày đi ngoài đường và mang giày này trong lớp. Có nơi cho trẻ đi chân trần.",["Hỏi xem có cần không","Viết tên lên giày; thứ Sáu mang về thì giặt sạch"]],
+ ne:["भित्र लगाउने जुत्ता","बाहिरको जुत्ता फुकालेर भित्र यो जुत्ता लगाइन्छ। कतै बच्चाहरू खाली खुट्टा बस्छन्।",["चाहिन्छ कि चाहिँदैन सोध्नुहोस्","नाम लेख्नुहोस्; शुक्रबार घर ल्याएपछि धुनुहोस्"]],
+ tl:["Indoor shoes (sapatos na pang-loob)","Hinuhubad ng mga bata ang sapatos na panlabas at ito ang isinusuot sa loob. Sa ilang nursery at kindergarten, nakapaa ang mga bata.",["Itanong kung kailangan ito","Isulat ang pangalan, at labhan kapag iniuwi tuwing Biyernes"]],
+ zh:["室内鞋","孩子脱下户外鞋，在园内穿这种鞋。也有的园让孩子光脚活动。",["问清是否需要","写上名字，周五带回家后清洗"]],
+ idn:["Sepatu dalam ruangan","Anak melepas sepatu luar dan memakai sepatu ini di dalam. Ada juga tempat yang membiarkan anak bertelanjang kaki.",["Tanyakan apakah diperlukan","Tulis nama, dan cuci saat dibawa pulang hari Jumat"]],
+ ko:["실내화","바깥 신발을 벗고 원 안에서는 이 신발을 신습니다. 맨발로 지내는 원도 있습니다.",["필요한지 원에 물어봅니다","이름을 씁니다. 금요일에 가져오면 빱니다"]]},
+{id:"e_suito",au:"suito",s:"en",c:"items",ja:"水筒",y:"すいとう",r:"suitō",p:"svg:bottle",
+ ja_:["のみものを 入れる ボトル","お茶か 水を 入れて、毎日 持って 行きます。子どもが 自分で 開けられる ものに します。",["お茶か 水を 入れます","なまえを 書きます"]],
+ en:["Water bottle","Children bring tea or water every day. Choose one your child can open alone.",["Fill it with water or tea","Write the name on it"]],
+ vi:["Bình nước","Con mang trà hoặc nước lọc mỗi ngày. Hãy chọn loại con tự mở được.",["Đổ nước lọc hoặc trà","Viết tên con lên bình"]],
+ ne:["पानीको बोतल","हरेक दिन चिया वा पानी हालेर लैजाने। बच्चाले आफैँ खोल्न सक्ने बोतल रोज्नुहोस्।",["पानी वा चिया हाल्नुहोस्","बोतलमा नाम लेख्नुहोस्"]],
+ tl:["Water bottle","Nagdadala ang mga bata ng tsaa o tubig araw-araw. Pumili ng kayang buksan ng bata nang mag-isa.",["Lagyan ng tubig o tsaa","Isulat ang pangalan"]],
+ zh:["水壶","每天装茶或水带到园里。请选孩子自己能打开的水壶。",["装水或茶","写上孩子的名字"]],
+ idn:["Botol minum","Anak membawa teh atau air putih setiap hari. Pilih yang bisa dibuka anak sendiri.",["Isi dengan air putih atau teh","Tulis nama anak pada botol"]],
+ ko:["물통","매일 차나 물을 담아 가져갑니다. 아이가 혼자 열 수 있는 것으로 합니다.",["물이나 차를 담습니다","이름을 씁니다"]]},
+{id:"e_kimei",au:"kimei",s:"en",c:"daily",ja:"記名",y:"きめい",r:"kimei",p:"🏷️",
+ ja_:["持ち物に なまえを 書く こと","園では、ふく、くつ下、おむつ 1まいまで、ぜんぶの 持ち物に なまえを 書きます。",["ひらがなで 書きます","なまえシールや なまえスタンプが べんりです"]],
+ en:["Labeling with names","Every belonging gets the child's name: clothes, socks, even each diaper.",["Write the name in hiragana","Name stickers or a name stamp make this easier"]],
+ vi:["Ghi tên lên đồ dùng","Mọi đồ dùng đều phải ghi tên con: quần áo, tất, kể cả từng chiếc tã.",["Viết tên bằng hiragana","Dùng nhãn dán tên hoặc con dấu tên sẽ tiện hơn"]],
+ ne:["सामानमा नाम लेख्ने","लुगा, मोजा, एउटा डाइपरसम्म हरेक सामानमा बच्चाको नाम लेखिन्छ।",["हिरागानामा लेख्नुहोस्","नामको स्टिकर वा छाप प्रयोग गर्दा सजिलो हुन्छ"]],
+ tl:["Paglalagay ng pangalan sa gamit","Nilalagyan ng pangalan ng bata ang lahat ng gamit: damit, medyas, pati bawat diaper.",["Isulat ang pangalan sa hiragana","Mas madali kung gagamit ng name sticker o name stamp"]],
+ zh:["写名字","所有物品都要写上孩子的名字：衣服、袜子，连每片尿布都要写。",["用平假名写","使用姓名贴或姓名印章会更方便"]],
+ idn:["Memberi nama pada barang","Semua barang diberi nama anak: baju, kaus kaki, bahkan setiap popok.",["Tulis nama dengan hiragana","Stiker nama atau stempel nama akan memudahkan"]],
+ ko:["이름 쓰기","옷, 양말, 기저귀 한 장까지 모든 물건에 아이 이름을 씁니다.",["히라가나로 씁니다","이름 스티커나 이름 도장을 쓰면 편합니다"]]},
+{id:"e_kyushoku",au:"kyushoku",s:"en",c:"daily",ja:"給食",y:"きゅうしょく",r:"kyūshoku",p:"🍚",
+ ja_:["園の ひるごはん","保育園では 毎日 給食と おやつが 出ます。幼稚園では、給食の 日と お弁当の 日が ある ことが 多いです。",["アレルギーや 宗教で 食べられない ものは、入園の 前に 園に 伝えます","こんだて表で 毎日の メニューが わかります"]],
+ en:["Lunch","Nurseries serve lunch and snacks every day. Kindergartens often have some school-lunch days and some packed-lunch days.",["Before your child starts, tell them about allergies or foods your child cannot eat for religious reasons","The monthly menu sheet (kondate-hyō) shows each day's meal"]],
+ vi:["Bữa trưa","Nhà trẻ có bữa trưa và bữa phụ mỗi ngày. Trường mẫu giáo thường có ngày ăn suất của trường và ngày mang cơm hộp.",["Trước khi nhập học, hãy báo nếu con bị dị ứng hoặc không ăn được món nào vì lý do tôn giáo","Bảng thực đơn hằng tháng (kondate-hyō) ghi món ăn mỗi ngày"]],
+ ne:["दिउँसोको खाना","नर्सरीमा हरेक दिन खाना र खाजा दिइन्छ। किन्डरगार्टेनमा प्रायः केही दिन त्यहीँको खाना र केही दिन घरको खाना हुन्छ।",["एलर्जी वा धर्मका कारण खान नहुने कुरा भर्ना हुनुअघि नै भन्नुहोस्","मासिक मेनु तालिका (kondate-hyō) मा हरेक दिनको खाना लेखिएको हुन्छ"]],
+ tl:["Lunch (kyūshoku)","Sa nursery, may lunch at meryenda araw-araw. Sa kindergarten, kadalasang may mga araw na lunch mula sa kindergarten at may mga araw na baon.",["Bago magsimulang pumasok ang anak, sabihin kung may allergy o pagkaing bawal dahil sa relihiyon","Nakasulat sa buwanang menu (kondate-hyō) ang pagkain sa bawat araw"]],
+ zh:["午餐","保育园每天提供午餐和点心。幼儿园多是有的日子吃园里的午餐，有的日子带便当。",["如有过敏或因宗教原因不能吃的食物，请在入园前告诉园方","每月的菜单表 (kondate-hyō) 上写有每天的菜式"]],
+ idn:["Makan siang","Tempat penitipan anak menyediakan makan siang dan camilan setiap hari. TK sering punya hari makan dari sekolah dan hari bekal.",["Sebelum anak mulai masuk, sampaikan jika ada alergi atau makanan yang tidak boleh dimakan karena alasan agama","Daftar menu bulanan (kondate-hyō) menunjukkan makanan setiap hari"]],
+ ko:["급식","어린이집에서는 매일 급식과 간식이 나옵니다. 유치원은 급식 날과 도시락 날이 있는 경우가 많습니다.",["알레르기나 종교 때문에 못 먹는 음식은 원에 다니기 전에 미리 알립니다","월간 식단표(kondate-hyō)에서 매일의 메뉴를 볼 수 있습니다"]]},
+{id:"e_undokai",au:"undokai",s:"en",c:"events",ja:"運動会",y:"うんどうかい",r:"undōkai",p:"🏃",
+ ja_:["スポーツの 行事","子どもが 走ったり おどったり します。保護者と いっしょに する ものも あります。土曜日に ある ことが 多いです。",["日と 持ち物を おたよりで たしかめます","保護者も うごきやすい ふくで 行きます"]],
+ en:["Sports day","Children run and dance, and there are games to do together with parents. It is often held on a Saturday.",["Check the date and what to bring in the notice","Parents should also wear clothes that are easy to move in"]],
+ vi:["Hội thao","Các bé chạy, nhảy múa, và có cả trò chơi cùng phụ huynh. Thường tổ chức vào thứ Bảy.",["Xem thông báo về ngày và đồ cần mang","Phụ huynh cũng nên mặc đồ dễ vận động"]],
+ ne:["खेलकुद दिवस","बच्चाहरू दौडन्छन् र नाच्छन्, अभिभावकसँग मिलेर गर्ने खेल पनि हुन्छ। प्रायः शनिबार हुन्छ।",["मिति र ल्याउने सामान सूचनामा हेर्नुहोस्","अभिभावक पनि चल्न सजिलो लुगा लगाएर जानुहोस्"]],
+ tl:["Sports day","Tumatakbo at sumasayaw ang mga bata, at may mga larong kasama ang magulang. Kadalasang ginaganap tuwing Sabado.",["Tingnan sa abiso ang petsa at mga dadalhin","Magsuot din ang magulang ng damit na komportableng igalaw"]],
+ zh:["运动会","孩子们赛跑、跳舞，也有和家长一起参加的项目。多在周六举行。",["看通知确认日期和要带的东西","家长也请穿方便活动的衣服"]],
+ idn:["Hari olahraga","Anak-anak berlari dan menari, dan ada permainan bersama orang tua. Sering diadakan hari Sabtu.",["Periksa tanggal dan barang bawaan di surat pemberitahuan","Orang tua juga sebaiknya memakai baju yang mudah bergerak"]],
+ ko:["운동회","아이들이 달리기와 춤을 하고, 보호자와 함께하는 종목도 있습니다. 토요일에 하는 경우가 많습니다.",["날짜와 준비물을 안내문에서 확인합니다","보호자도 움직이기 편한 옷으로 갑니다"]]},
+{id:"e_ensoku",au:"ensoku",s:"en",c:"events",ja:"遠足",y:"えんそく",r:"ensoku",p:"🏞️",
+ ja_:["みんなで 出かける 日","クラスで 公園などへ 出かけます。保護者も いっしょに 行く「親子遠足」も あります。お弁当を 持って 行きます。",["お弁当、水筒、しきもの（すわる シート）を 持たせます","保護者も 行く 日か、おたよりで たしかめます"]],
+ en:["Outing day","The class goes out to a park or similar place. Some outings are for parents and children together (oyako ensoku). Children bring a packed lunch.",["Pack a lunch box, water bottle and a small picnic sheet","Check the notice to see whether parents come too"]],
+ vi:["Dã ngoại","Cả lớp đi chơi ở công viên hoặc nơi khác. Có buổi phụ huynh cùng đi (oyako ensoku). Con mang cơm hộp.",["Chuẩn bị cơm hộp, bình nước và tấm trải ngồi","Xem thông báo để biết phụ huynh có đi cùng không"]],
+ ne:["घुमघाम जाने दिन","कक्षा मिलेर पार्क जस्ता ठाउँ जान्छ। अभिभावक पनि सँगै जाने घुमघाम (oyako ensoku) पनि हुन्छ। घरबाट खाना लैजानुपर्छ।",["खाना, पानीको बोतल र बस्ने सिट पठाउनुहोस्","अभिभावक पनि जाने दिन हो कि सूचनामा हेर्नुहोस्"]],
+ tl:["Field trip (ensoku)","Pumupunta ang buong klase sa park o katulad na lugar. May mga field trip na kasama ang magulang (oyako ensoku). Magbabaon ang bata.",["Pabaunan ng pagkain, water bottle at maliit na sapin na mauupuan","Tingnan sa abiso kung kasama ang magulang"]],
+ zh:["远足","全班一起去公园等地方。也有家长一起参加的“亲子远足”。要带便当。",["准备便当、水壶和野餐垫","看通知确认家长是否也要参加"]],
+ idn:["Hari jalan-jalan","Satu kelas pergi ke taman atau tempat sejenis. Ada juga acara bersama orang tua (oyako ensoku). Anak membawa bekal.",["Siapkan bekal, botol minum, dan alas duduk kecil","Lihat surat pemberitahuan apakah orang tua ikut"]],
+ ko:["소풍","반 전체가 공원 등으로 나갑니다. 보호자도 함께 가는 ‘부모 동반 소풍’도 있습니다. 도시락을 가져갑니다.",["도시락, 물통, 돗자리를 챙겨 줍니다","보호자도 가는 날인지 안내문에서 확인합니다"]]},
+{id:"e_otayori",au:"otayori",s:"en",c:"contact",ja:"お便り",y:"おたより",r:"otayori",p:"📄",
+ ja_:["園からの お知らせの 紙","行事、持ち物、お金の ことが 書いて あります。「園だより」「クラスだより」と よびます。アプリで 来る 園も あります。",["毎日 かばんの 中と アプリを 見ます","「提出」「〆切」と 書いて ある 紙は、日にちまでに 出します","わからない ときは 先生に 見せて 聞きます"]],
+ en:["Notices","Letters about events, things to bring and payments, often called en-dayori or class-dayori. Some places send them by app.",["Check the bag and the app every day","Papers marked 提出 (submit) or 〆切 (deadline) must be returned by that date","If you cannot read one, show it to the teacher and ask"]],
+ vi:["Thông báo","Giấy thông báo về sự kiện, đồ cần mang và các khoản tiền, thường gọi là en-dayori hoặc class-dayori. Có nơi gửi qua ứng dụng.",["Kiểm tra cặp và ứng dụng mỗi ngày","Giấy có chữ 提出 (nộp) hoặc 〆切 (hạn chót) phải nộp lại đúng hạn","Nếu không đọc được, hãy đưa cho giáo viên xem và hỏi"]],
+ ne:["सूचना पत्र","कार्यक्रम, ल्याउने सामान र पैसाबारेको कागज, जसलाई en-dayori वा class-dayori भनिन्छ। कतै एपबाट आउँछ।",["हरेक दिन झोला र एप हेर्नुहोस्","提出 (बुझाउने) वा 〆切 (अन्तिम मिति) लेखिएको कागज मितिभित्र बुझाउनुहोस्","नबुझेमा शिक्षकलाई देखाएर सोध्नुहोस्"]],
+ tl:["Mga sulat at abiso","Mga papel tungkol sa mga event, mga dadalhin at mga bayarin, na tinatawag na en-dayori o class-dayori. May mga lugar na sa app ito ipinapadala.",["I-check ang bag at ang app araw-araw","Ang papel na may nakasulat na 提出 (ipapasa) o 〆切 (deadline) ay kailangang ibalik bago ang petsang iyon","Kung hindi mo mabasa, ipakita sa teacher at magtanong"]],
+ zh:["园方通知","关于活动、要带的东西和费用的通知，叫“园通讯”或“班级通讯”。有的园通过应用发送。",["每天检查书包和应用","写有“提出”（提交）或“〆切”（截止日期）的要在期限前交回","看不懂时，拿给老师看并询问"]],
+ idn:["Surat pemberitahuan","Surat tentang acara, barang bawaan, dan pembayaran, yang disebut en-dayori atau class-dayori. Ada tempat yang mengirimnya lewat aplikasi.",["Periksa tas dan aplikasi setiap hari","Surat bertanda 提出 (dikumpulkan) atau 〆切 (batas waktu) harus dikembalikan sebelum tanggalnya","Jika tidak bisa membacanya, tunjukkan ke guru dan bertanyalah"]],
+ ko:["가정통신문","행사, 준비물, 비용에 대한 안내문으로 ‘원 소식지’, ‘반 소식지’라고 합니다. 앱으로 오는 원도 있습니다.",["매일 가방과 앱을 확인합니다","提出(제출)나 〆切(마감)라고 쓰인 종이는 날짜까지 냅니다","모를 때는 선생님께 보여 주고 물어봅니다"]]},
+{id:"e_kesseki",au:"kesseki",s:"en",c:"contact",ja:"欠席連絡",y:"けっせきれんらく",r:"kesseki renraku",p:"🤒",
+ ja_:["休む ときの れんらく","園を 休む ときは、朝 かならず 園に 知らせます。熱や 病気の ときは、ようすも 伝えます。",["朝の きまった 時間までに 知らせます","方法（アプリ・電話）は 園に よって ちがいます"]],
+ en:["Reporting an absence","If your child will be absent, tell the nursery or kindergarten that morning. For fever or illness, also say how your child is.",["Tell them before the set time in the morning","The method (app or phone) depends on the place"]],
+ vi:["Báo nghỉ","Khi con nghỉ, phải báo cho trường vào buổi sáng. Nếu con sốt hoặc ốm, hãy báo cả tình trạng của con.",["Báo trước giờ quy định buổi sáng","Cách báo (ứng dụng, điện thoại) tùy theo từng nơi"]],
+ ne:["बिदाको खबर","बच्चा नजाने भए बिहानै खबर गर्नैपर्छ। ज्वरो वा बिरामी भए अवस्था पनि भन्नुहोस्।",["बिहान तोकिएको समयभित्र खबर गर्नुहोस्","तरिका (एप, फोन) ठाउँअनुसार फरक हुन्छ"]],
+ tl:["Pagpapaalam kapag a-absent","Kapag a-absent ang anak, ipaalam sa nursery o kindergarten sa umaga ng araw na iyon. Kung may lagnat o sakit, sabihin din ang kalagayan niya.",["Ipaalam sa kanila bago ang takdang oras sa umaga","Depende sa lugar ang paraan (app o telepono)"]],
+ zh:["请假联系","孩子不去园时，必须在当天早上通知园方。发烧或生病时，也要说明孩子的情况。",["在早上规定的时间之前通知","联系方式（应用、电话）因园而异"]],
+ idn:["Pemberitahuan tidak masuk","Jika anak tidak masuk, beri tahu tempat penitipan atau TK pagi itu. Jika demam atau sakit, sampaikan juga keadaannya.",["Beri tahu sebelum jam yang ditentukan di pagi hari","Caranya (aplikasi atau telepon) tergantung tempatnya"]],
+ ko:["결석 연락","원을 쉴 때는 그날 아침에 반드시 원에 알립니다. 열이나 병일 때는 상태도 전합니다.",["아침 정해진 시간까지 알립니다","방법(앱, 전화)은 원마다 다릅니다"]]},
+{id:"e_kyuen",s:"en",c:"contact",ja:"臨時休園",y:"りんじきゅうえん",r:"rinji kyūen",p:"🌀",
+ ja_:["きゅうに 園が 休みに なる こと","台風や 大雨で あぶない とき、園が 休みに なったり、早く むかえに 行ったり します。園から メールや アプリで 連絡が 来ます。",["園の 連絡メール（アプリ）に 登録して おきます","大雨の 朝は、家を 出る 前に 連絡を たしかめます"]],
+ en:["Emergency closure","When a typhoon or heavy rain makes it dangerous, the nursery or kindergarten may close or ask for early pick-up. They send a message by email or app.",["Register for their email or app notifications","On mornings with heavy rain, check for a message before leaving home"]],
+ vi:["Nghỉ khẩn cấp","Khi có bão hoặc mưa lớn nguy hiểm, trường có thể cho nghỉ hoặc yêu cầu đón sớm. Trường sẽ gửi thông báo qua email hoặc ứng dụng.",["Đăng ký nhận email hoặc ứng dụng thông báo","Sáng ngày mưa lớn, hãy kiểm tra thông báo trước khi ra khỏi nhà"]],
+ ne:["आकस्मिक बन्द","आँधी (टाइफुन) वा ठूलो वर्षाले खतरा हुँदा बन्द हुन सक्छ वा चाँडै लिन आउन भनिन्छ। इमेल वा एपबाट खबर आउँछ।",["इमेल वा एप सूचनामा दर्ता गर्नुहोस्","ठूलो वर्षा भएको बिहान घरबाट निस्कनुअघि खबर हेर्नुहोस्"]],
+ tl:["Biglaang walang pasok","Kapag delikado dahil sa bagyo o malakas na ulan, maaaring walang pasok ang nursery o kindergarten o ipasundo nang maaga ang mga bata. Magpapadala sila ng mensahe sa email o app.",["Mag-register sa kanilang email o app","Kapag malakas ang ulan sa umaga, i-check muna ang mensahe bago umalis ng bahay"]],
+ zh:["临时停园","遇到台风或大雨有危险时，园方可能停园或要求提前接孩子。会通过邮件或应用发通知。",["事先登记园方的通知邮件或应用","下大雨的早上，出门前先确认通知"]],
+ idn:["Libur mendadak","Saat topan atau hujan lebat membahayakan, tempat penitipan atau TK bisa diliburkan atau meminta anak dijemput lebih awal. Kabar dikirim lewat email atau aplikasi.",["Daftarkan diri pada email atau aplikasi pemberitahuannya","Pada pagi yang hujan lebat, periksa kabar sebelum berangkat dari rumah"]],
+ ko:["임시 휴원","태풍이나 큰비로 위험할 때 원이 쉬거나 일찍 데리러 가게 됩니다. 원에서 메일이나 앱으로 연락이 옵니다.",["원의 연락 메일(앱)에 등록해 둡니다","큰비가 오는 아침에는 집을 나서기 전에 연락을 확인합니다"]]},
+{id:"e_hikiwatashi",au:"hikiwatashi",s:"en",c:"contact",ja:"引き渡し",y:"ひきわたし",r:"hikiwatashi",p:"🚨",
+ ja_:["災害の ときに 保護者が むかえに 行く こと","地震や 大雨などの とき、保護者が 園まで むかえに 行きます。練習の 日も あります。",["むかえに 行ける 人の なまえを、前に 園に 出します","連絡が 来たら、園まで むかえに 行きます"]],
+ en:["Handover in an emergency","In an earthquake, heavy rain or similar emergency, a parent comes to collect the child. There are also practice days.",["Give them in advance the names of people who can collect your child","When they contact you, go to collect your child"]],
+ vi:["Đón con khi khẩn cấp","Khi có động đất, mưa lớn hoặc tình huống khẩn cấp, phụ huynh đến đón con. Cũng có ngày diễn tập.",["Nộp trước tên những người có thể đến đón con","Khi được liên lạc, hãy đến đón con"]],
+ ne:["आपत्कालमा बच्चा लिन जाने","भूकम्प, ठूलो वर्षा जस्ता आपत्कालमा अभिभावक बच्चा लिन जानुपर्छ। यसको अभ्यास गर्ने दिन पनि हुन्छ।",["बच्चा लिन आउन सक्ने व्यक्तिको नाम पहिले नै बुझाउनुहोस्","खबर आएपछि बच्चा लिन जानुहोस्"]],
+ tl:["Pagsundo kapag may emergency","Kapag may lindol, malakas na ulan o katulad na emergency, sinusundo ng magulang ang bata. May araw din na pina-practice ito.",["Ibigay nang maaga ang pangalan ng mga taong puwedeng sumundo","Kapag kinontak ka, pumunta at sunduin ang anak"]],
+ zh:["紧急接领","发生地震、大雨等情况时，由家长到园接孩子。也会安排演练日。",["事先把可以来接孩子的人的名字交给园方","接到联系后，到园接孩子"]],
+ idn:["Penjemputan saat darurat","Saat gempa, hujan lebat, atau keadaan darurat lain, orang tua datang menjemput anak. Ada juga hari latihannya.",["Serahkan lebih dulu nama orang yang bisa menjemput anak","Jika dihubungi, datanglah untuk menjemput anak"]],
+ ko:["비상시 인계","지진이나 큰비 등의 경우 보호자가 원으로 데리러 갑니다. 연습하는 날도 있습니다.",["데리러 갈 수 있는 사람의 이름을 미리 원에 냅니다","연락이 오면 원으로 데리러 갑니다"]]}
+);
+UI.stEn={ja:"保育園・幼稚園",en:"Nursery / Kindergarten",vi:"Nhà trẻ / Mẫu giáo",ne:"नर्सरी / किन्डरगार्टेन",tl:"Nursery / Kindergarten",zh:"保育园／幼儿园",idn:"Penitipan anak / TK",ko:"어린이집·유치원"};
+UI.stSc={ja:"小学校・中学校",en:"Elementary / Junior high",vi:"Tiểu học / THCS",ne:"प्राथमिक / जुनियर हाई",tl:"Elementary / Junior high",zh:"小学／初中",idn:"SD / SMP",ko:"초등학교·중학교"};
+UI.sub={ja:"外国から 来た 保護者の ための、日本の 園と 学校の ことば",en:"Japanese nursery, kindergarten and school words, explained for parents from abroad",vi:"Giải thích từ ngữ ở nhà trẻ, mẫu giáo và trường học Nhật Bản cho phụ huynh người nước ngoài",ne:"विदेशबाट आएका अभिभावकका लागि जापानी नर्सरी, किन्डरगार्टेन र विद्यालयका शब्दहरू",tl:"Mga salitang ginagamit sa nursery, kindergarten at school sa Japan, ipinaliwanag para sa mga magulang na galing sa ibang bansa",zh:"为外国家长讲解日本幼儿园、保育园和学校的常用词",idn:"Kata-kata di penitipan anak, TK, dan sekolah Jepang, dijelaskan untuk orang tua dari luar negeri",ko:"외국에서 온 보호자를 위한 일본 어린이집·유치원·학교 용어 설명"};
+
+/* ---------- saying it yourself: phone phrases, romaji, wording ---------- */
+UI.teacher={ja:"先生に 言う・見せる",en:"Say or show to the teacher",vi:"Nói hoặc cho giáo viên xem",ne:"शिक्षकलाई भन्ने वा देखाउने",tl:"Sabihin o ipakita sa teacher",zh:"对老师说／给老师看",idn:"Katakan atau tunjukkan ke guru",ko:"선생님께 말하기·보여주기"};
+UI.tIntro={ja:"言いたい ことを えらんで ください。日本語の 読み方と 音が 出ます。電話で 言う ことも、画面を 見せる ことも できます。",en:"Choose what you want to say. You get the Japanese with its reading and sound, so you can say it on the phone or show the screen.",vi:"Chọn điều bạn muốn nói. Câu tiếng Nhật sẽ hiện kèm cách đọc và âm thanh, để bạn nói qua điện thoại hoặc đưa màn hình cho giáo viên xem.",ne:"भन्न चाहेको कुरा छान्नुहोस्। जापानी वाक्य, पढ्ने तरिका र आवाज देखिन्छ। फोनमा आफैँ भन्न वा स्क्रिन देखाउन सकिन्छ।",tl:"Piliin ang gusto mong sabihin. Lalabas ang Japanese kasama ang basa at tunog nito, para masabi mo sa telepono o maipakita ang screen.",zh:"请选择想说的话。会显示日语、读法和发音，可以在电话里说，也可以把画面给老师看。",idn:"Pilih apa yang ingin Anda sampaikan. Kalimat bahasa Jepang muncul beserta cara baca dan suaranya, jadi Anda bisa mengucapkannya di telepon atau menunjukkan layarnya.",ko:"하고 싶은 말을 고르세요. 일본어와 읽는 법, 소리가 나옵니다. 전화로 직접 말하거나 화면을 보여줄 수 있습니다."};
+UI.show={ja:"声に 出して 言うか、この 画面を 見せて ください",en:"Say it aloud, or show this screen",vi:"Hãy đọc to, hoặc đưa màn hình này cho giáo viên xem",ne:"ठूलो स्वरमा भन्नुहोस्, वा यो स्क्रिन देखाउनुहोस्",tl:"Sabihin nang malakas, o ipakita ang screen na ito",zh:"请读出来，或把这个画面给老师看",idn:"Ucapkan, atau tunjukkan layar ini",ko:"소리 내어 말하거나 이 화면을 보여주세요"};
+UI.grade={ja:"学年",en:"Grade",vi:"Khối lớp",ne:"कक्षा",tl:"Grade",zh:"年级",idn:"Tingkat kelas",ko:"학년"};
+UI.klass={ja:"組",en:"Class",vi:"Lớp",ne:"वर्ग (kumi)",tl:"Section (kumi)",zh:"班",idn:"Rombel (kumi)",ko:"반"};
+UI.kid={ja:"子どもの なまえ",en:"Child's name",vi:"Tên con",ne:"बच्चाको नाम",tl:"Pangalan ng anak",zh:"孩子的名字",idn:"Nama anak",ko:"아이 이름"};
+var RO={absent:"Kyō wa gakkō o yasumimasu.",late:"Kyō wa okurete ikimasu.",what:"Kore wa nan desu ka. Nani o sureba ii desu ka.",when:"Itsu made ni hitsuyō desu ka.",where:"Doko de kaemasu ka. Ikura desu ka.",easy:"Nihongo ga mada yoku wakarimasen. Yasashii nihongo de, yukkuri hanashite kudasai.",food:"Kodomo ga taberarenai mono ga arimasu. Kyūshoku ni tsuite sōdan shitai desu.",letter:"Kono otayori no daiji na tokoro o oshiete kudasai.",aid:"Shūgaku enjo ni tsuite oshiete kudasai."};
+PHRASES.forEach(function(p){p.ro=RO[p.id];});
+["Netsu ga arimasu.","Onaka ga itai desu.","Byōin ni ikimasu.","Ie no yōji desu."].forEach(function(r,i){REASONS[i].ro=r;});
+PHRASES.unshift(
+ {id:"intro",intro:true,jp:"",ro:"",ja:"電話で さいしょに 言う：だれの 保護者か",en:"First thing on the phone: say whose parent you are",vi:"Câu đầu tiên khi gọi điện: nói bạn là phụ huynh của ai",ne:"फोनमा सुरुमा भन्ने: तपाईं कसको अभिभावक हो",tl:"Unang sasabihin sa telepono: kung kaninong magulang ka",zh:"打电话时先说：自己是谁的家长",idn:"Kalimat pertama di telepon: Anda orang tua siapa",ko:"전화에서 먼저 말하기: 누구의 보호자인지"},
+ {id:"tannin",jp:"担任の 先生を お願いします。",ro:"Tannin no sensei o onegai shimasu.",ja:"担任の 先生を お願いします",en:"May I speak to the homeroom teacher?",vi:"Cho tôi gặp giáo viên chủ nhiệm",ne:"कृपया कक्षा शिक्षकसँग कुरा गराइदिनुहोस्",tl:"Maaari ko po bang makausap ang homeroom teacher?",zh:"请找一下班主任",idn:"Bisa bicara dengan wali kelas?",ko:"담임 선생님을 부탁드립니다"}
+);
+PHRASES.push({id:"again",jp:"もう 一度 お願いします。",ro:"Mō ichido onegai shimasu.",ja:"もう 一度 お願いします",en:"Could you say that again, please?",vi:"Xin nói lại một lần nữa",ne:"कृपया फेरि एक पटक भन्नुहोस्",tl:"Pakiulit po",zh:"请再说一遍",idn:"Tolong ulangi sekali lagi",ko:"다시 한 번 말씀해 주세요"});
+
+PHRASES.splice(PHRASES.length-1,0,
+ {id:"pickuplate",jp:"迎えが 遅れます。",ro:"Mukae ga okuremasu.",ja:"むかえが おくれます",en:"I will be late to pick up my child",vi:"Tôi sẽ đến đón con muộn",ne:"म बच्चा लिन ढिलो आउँछु",tl:"Male-late po ako sa pagsundo",zh:"我接孩子会晚到",idn:"Saya akan terlambat menjemput",ko:"데리러 가는 것이 늦어집니다"},
+ {id:"otherpickup",jp:"今日は ほかの 人が 迎えに 行きます。",ro:"Kyō wa hoka no hito ga mukae ni ikimasu.",ja:"今日は ほかの 人が むかえに 行きます",en:"Someone else will pick up my child today",vi:"Hôm nay người khác sẽ đến đón con",ne:"आज अरू कोही बच्चा लिन आउँछ",tl:"Ibang tao po ang susundo sa anak ko ngayon",zh:"今天由别人来接孩子",idn:"Hari ini orang lain yang menjemput anak saya",ko:"오늘은 다른 사람이 데리러 갑니다"},
+ {id:"fever",jp:"熱は 何度ですか。",ro:"Netsu wa nando desu ka.",ja:"熱は 何度ですか",en:"What is the temperature?",vi:"Con sốt bao nhiêu độ?",ne:"ज्वरो कति छ?",tl:"Ilang degrees po ang lagnat?",zh:"体温是多少度？",idn:"Demamnya berapa derajat?",ko:"열이 몇 도인가요?"}
+);
+
+/* ---------- furigana: {kanji|reading} patterns, longest match wins ---------- */
+var FURI_SRC=("{上靴|うわぐつ} {給食着|きゅうしょくぎ} {雑巾|ぞうきん} {習字道具|しゅうじどうぐ} {掃除|そうじ} {登校班|とうこうはん} {記名|きめい} {入学式|にゅうがくしき} {授業参観|じゅぎょうさんかん} {家庭訪問|かていほうもん} {個人懇談|こじんこんだん} {遠足|えんそく} {欠席連絡|けっせきれんらく} {集金|しゅうきん} {振替休日|ふりかえきゅうじつ} "+
+"{三者面談|さんしゃめんだん} {予定|よてい} {今日|きょう} {仕事|しごと} {体操服|たいそうふく} {体育|たいいく} {保護者|ほごしゃ} {保険|ほけん} {先生|せんせい} {公園|こうえん} {公式|こうしき} {制度|せいど} {制服|せいふく} {口座|こうざ} {場所|ばしょ} {外国人相談窓口|がいこくじんそうだんまどぐち} {外国|がいこく} {学校|がっこう} {学用品|がくようひん} {学年|がくねん} {宗教|しゅうきょう} {宿題|しゅくだい} {小学校|しょうがっこう} {小学生|しょうがくせい} {小学|しょうがく} {中学校|ちゅうがっこう} {就学援助|しゅうがくえんじょ} {役員|やくいん} {心配|しんぱい} {必要|ひつよう} {手続|てつづ}き {旅行|りょこう} {時間|じかん} {毎日|まいにち} {活動|かつどう} {無料|むりょう} {生活|せいかつ} {用事|ようじ} {画面|がめん} {病院|びょういん} {相談|そうだん} {確認|かくにん} {税金|ぜいきん} {給食当番|きゅうしょくとうばん} {給食|きゅうしょく} {翻訳|ほんやく} {自分|じぶん} {自由|じゆう} {試作|しさく} {説明|せつめい} {通訳|つうやく} {連絡帳|れんらくちょう} {運動会|うんどうかい} {道具|どうぐ} {音読|おんどく} {水筒|すいとう} {教室|きょうしつ} {教材|きょうざい} {祝日|しゅくじつ} {銀行|ぎんこう} {行事|ぎょうじ} {年間行事予定|ねんかんぎょうじよてい} {年間|ねんかん} {年生|ねんせい} {方法|ほうほう} {提出|ていしゅつ} {〆切|しめきり} {家庭|かてい} {家族|かぞく} {日本語|にほんご} {日本|にほん} {担任|たんにん} {一度|いちど} {赤白帽|あかしろぼう} {入学説明会|にゅうがくせつめいかい} {入学|にゅうがく} {月曜日|げつようび} {金曜日|きんようび} {土曜日|どようび} {日曜日|にちようび} {久留米市|くるめし} {市役所|しやくしょ} {電話|でんわ} {大事|だいじ} "+
+"{1人|ひとり} 0{分|ぷん} 1{本|ぽん} {何|なん}です {何回|なんかい} {入|はい}って {入|はい}る {入|い}れ {出|で}かけ {出|で}ます {分|わ}ける {来|く}る {持|も}ち{物|もの} {申|もう}し{込|こ}み お{便|たよ}り お{願|ねが}い "+
+"{中|なか} {人|ひと} {日|ひ} {月|がつ} {年|ねん} {階|かい} {円|えん} {次|つぎ} {音|おと} {外|そと} {家|いえ} {市|し} {物|もの} {金|かね} {方|かた} {組|くみ} {会|かい} {係|かかり} {班|はん} {店|みせ} {字|じ} {色|いろ} {紙|かみ} {熱|ねつ} {水|みず} {茶|ちゃ} {朝|あさ} {前|まえ} {声|こえ} {表|ひょう} {式|しき} {何|なに} {子|こ} "+
+"{休|やす} {伝|つた} {作|つく} {使|つか} {出|だ} {帰|かえ} {引|ひ} {持|も} {教|おし} {書|か} {来|き} {歩|ある} {洗|あら} {着|き} {知|し} {聞|き} {行|い} {見|み} {言|い} {話|はな} {読|よ} {買|か} {走|はし} {近|ちか} {返|かえ} {遅|おく} {食|た} {古|ふる} {同|おな} {多|おお} {大|おお} {白|しろ} {赤|あか} {痛|いた} {高|たか} "+
+"{水泳|すいえい} {水着|みずぎ} {体温|たいおん} {毎回|まいかい} {入|はい}り {給食袋|きゅうしょくぶくろ} {時間割|じかんわり} {何曜日|なんようび} {何|なん}の {教科書|きょうかしょ} {小|ちい}さい {習字|しゅうじ} {遅刻|ちこく} {早退|そうたい} {早|はや} {修学旅行|しゅうがくりょこう} {中学生|ちゅうがくせい} {少|すこ} {集|あつ} {説明会|せつめいかい} {薬|くすり} {卒業式|そつぎょうしき} {卒業|そつぎょう} {夏休|なつやす}み {冬休|ふゆやす}み {春休|はるやす}み {夏|なつ} {長|なが} {間|あいだ} {登校日|とうこうび} {通知表|つうちひょう} {学期|がっき} {学童保育|がくどうほいく} {時期|じき} {学級閉鎖|がっきゅうへいさ} {何日|なんにち} {元気|げんき} {臨時休校|りんじきゅうこう} {台風|たいふう} {大雨|おおあめ} {連絡|れんらく} {登録|とうろく} {出|で}る {引|ひ}き{渡|わた}し {渡|わた} {地震|じしん} {練習|れんしゅう} "+
+"{園|えん} お{昼寝布団|ひるねぶとん} {昼|ひる} {保育園|ほいくえん} {幼稚園|ようちえん} {着替|きが}え {何組|なんくみ} {下着|したぎ} {下|した} {数|かず} {付|つ}き {手|て} {弁当|べんとう} {通園|つうえん} {開|あ} {登園|とうえん} {降園|こうえん} {送|おく}り {迎|むか}え {食事|しょくじ} {毎朝|まいあさ} {入園式|にゅうえんしき} {入園|にゅうえん} {卒園式|そつえんしき} {発表会|はっぴょうかい} {写真|しゃしん} {保育参観|ほいくさんかん} {慣|な}らし {保育|ほいく} {期間|きかん} {週間|しゅうかん} {延長保育|えんちょうほいく} {保育料|ほいくりょう} {収入|しゅうにゅう} {出|で}た {出|で}ら {以上|いじょう} {登園許可証|とうえんきょかしょう} {病気|びょうき} {医者|いしゃ} {登園届|とうえんとどけ} {名前|なまえ} {何度|なんど} {市民税|しみんぜい} {金額|きんがく} {3人目|さんにんめ} {親子遠足|おやこえんそく} {臨時休園|りんじきゅうえん} {災害|さいがい}").split(" ");
+var FURI=FURI_SRC.map(function(src){
+ var parts=[],pat="",re=/\{([^|}]+)\|([^}]+)\}|([^{]+)/g,m;
+ while((m=re.exec(src))){if(m[1]){parts.push([m[1],m[2]]);pat+=m[1];}else{parts.push([m[3],null]);pat+=m[3];}}
+ return{pat:pat,parts:parts};
+}).sort(function(a,b){return b.pat.length-a.pat.length;});
+/* text -> [[base, reading or null], ...]; text inside ⟦ ⟧ (a typed name) is left alone */
+function furiParts(text){
+ var out=[],plain="",i=0,j,k,hit;
+ function flush(){if(plain){out.push([plain,null]);plain="";}}
+ while(i<text.length){
+  if(text[i]==="⟦"){j=text.indexOf("⟧",i);if(j<0)j=text.length;plain+=text.slice(i+1,j);i=j+1;continue;}
+  hit=null;
+  for(k=0;k<FURI.length;k++){if(text.startsWith(FURI[k].pat,i)){hit=FURI[k];break;}}
+  if(hit){flush();hit.parts.forEach(function(p){out.push(p);});i+=hit.pat.length;}
+  else{plain+=text[i];i++;}
+ }
+ flush();return out;
+}
+function furiNode(text){
+ var f=document.createDocumentFragment();
+ furiParts(String(text)).forEach(function(p){
+  if(p[1]){var r=document.createElement("ruby");r.appendChild(document.createTextNode(p[0]));var rt=document.createElement("rt");rt.textContent=p[1];r.appendChild(rt);f.appendChild(r);}
+  else f.appendChild(document.createTextNode(p[0]));
+ });
+ return f;
+}
+
+/* ---------- state ---------- */
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+function guessLang(){var n=(navigator.language||"ja").toLowerCase(),m={vi:"vi",en:"en",tl:"tl",fil:"tl",zh:"zh",id:"idn","in":"idn",ko:"ko"},p=n.split("-")[0];return m[p]||"ja";}
+var lang=store.get("gkz_lang",null);
+if(!lang||!LANGS.some(function(l){return l[0]===lang;}))lang=guessLang();
+var stage=store.get("gkz_stage","sc");if(stage!=="en")stage="sc";
+var cat="all",checks=store.get("gkz_checks",{}),lastFocus=null;
+var canSpeak=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window);
+
+function $(id){return document.getElementById(id);}
+function t(k){return UI[k][lang];}
+function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="raw")e.textContent=attrs[k];else if(k==="jtext")e.appendChild(furiNode(attrs[k]));else if(k==="text"){if(lang==="zh")e.textContent=attrs[k];else e.appendChild(furiNode(attrs[k]));}else if(k==="html")e.innerHTML=attrs[k];else e.setAttribute(k,attrs[k]);}if(kids)kids.forEach(function(c){if(c)e.appendChild(c);});return e;}
+function tr(w){return lang==="ja"?w.ja_:w[lang];}
+/* illustrations live in img/<id>.webp; a word without its own picture borrows the one it shares audio with. The emoji or drawing in w.p is only the fallback. */
+var OWN_IMG={e_kyushoku:1,enrenraku:1,e_kyuen:1,e_hikiwatashi:1};
+function imgId(w){return OWN_IMG[w.id]?w.id:(w.au||w.id);}
+function pic(w){
+ var d=el("div",{"class":"pic has-img","aria-hidden":"true"}),im=document.createElement("img");
+ im.alt="";im.loading="lazy";im.decoding="async";
+ im.onerror=function(){d.className="pic";d.textContent="";if(w.p.indexOf("svg:")===0)d.innerHTML=SVG[w.p.slice(4)];else d.textContent=w.p;};
+ im.src="img/"+imgId(w)+".webp";d.appendChild(im);return d;
+}
+function ruby(w){var r=el("ruby",{"class":"jp",lang:"ja"});r.appendChild(document.createTextNode(w.ja));if(w.y!==w.ja&&w.ja!=="ランドセル")r.appendChild(el("rt",{text:w.y}));return r;}
+function speak(text){if(!canSpeak)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text.replace(/\s+/g,""));u.lang="ja-JP";u.rate=0.85;speechSynthesis.speak(u);}catch(e){}}
+/* recorded Japanese audio: audio/w_<word id>.mp3 and audio/s_01..18.mp3; the device voice is only the fallback */
+var PA={tannin:["s_19"],again:["s_20"],pickuplate:["s_21"],otherpickup:["s_22"],fever:["s_23"],absent:["s_01"],late:["s_02"],what:["s_03","s_04"],when:["s_05"],where:["s_06","s_07"],easy:["s_08","s_09"],food:["s_10","s_11"],letter:["s_12"],aid:["s_13"]};
+var player=null;
+function stopAudio(){if(player){player.onended=null;player.onerror=null;try{player.pause();}catch(e){}player=null;}if(canSpeak){try{speechSynthesis.cancel();}catch(e){}}}
+function playSeq(list,fallbackText){
+ stopAudio();var i=0;
+ if(!list.length){speak(fallbackText);return;}
+ function next(){
+  if(i>=list.length){player=null;return;}
+  var first=i===0,a=new Audio("audio/"+list[i]+".mp3");i++;player=a;
+  a.onended=next;
+  a.onerror=function(){player=null;if(first)speak(fallbackText);};
+  try{var p=a.play();if(p&&p.catch)p.catch(function(){if(first&&player===a){player=null;speak(fallbackText);}});}catch(e){player=null;if(first)speak(fallbackText);}
+ }
+ next();
+}
+
+/* ---------- render ---------- */
+function renderChrome(){
+ document.documentElement.lang=htmlLang(lang);
+ /* the label goes inside one span: a tab is a grid box, and loose furigana pieces would each become their own row */
+ function put(id,k){var n=$(id),sp=document.createElement("span");n.textContent="";if(lang==="zh")sp.textContent=t(k);else sp.appendChild(furiNode(t(k)));n.appendChild(sp);}
+ put("sub","sub");
+ var L=$("langs");L.textContent="";
+ LANGS.forEach(function(l){var b=el("button",{type:"button","aria-pressed":String(l[0]===lang),raw:l[1],lang:htmlLang(l[0])});b.addEventListener("click",function(){lang=l[0];store.set("gkz_lang",lang);renderAll();});L.appendChild(b);});
+ var S=$("stages");S.textContent="";
+ [["en","stEn","🧸"],["sc","stSc","🏫"]].forEach(function(s){
+  var em=el("span",{"class":"em","aria-hidden":"true"}),si=document.createElement("img");
+  si.alt="";si.onerror=function(){em.textContent=s[2];};si.src="img/st_"+s[0]+".webp";em.appendChild(si);
+  var b=el("button",{type:"button","aria-pressed":String(s[0]===stage)},[em,el("span",{text:t(s[1])})]);
+  b.addEventListener("click",function(){stage=s[0];store.set("gkz_stage",stage);renderAll();});S.appendChild(b);
+ });
+ put("nav-words","words");put("nav-teacher","teacher");put("nav-help","help");
+ $("q").placeholder=t("search");$("q").setAttribute("aria-label",t("search"));
+ put("varies1","varies");put("t-intro","tIntro");
+ var C=$("chips");C.textContent="";
+ ["all","items","daily","events","contact"].forEach(function(c){var b=el("button",{type:"button","aria-pressed":String(c===cat),text:t(c)});b.addEventListener("click",function(){cat=c;renderChrome();renderGrid();});C.appendChild(b);});
+}
+function matches(w,q){if(!q)return true;var hay=[w.ja,w.y,w.r,w.r.normalize("NFD").replace(/[̀-ͯ]/g,""),].concat(TR_KEYS.map(function(k){return w[k][0];})).join(" ").toLowerCase();return hay.indexOf(q)>=0;}
+function renderGrid(){
+ var G=$("grid");G.textContent="";var q=$("q").value.trim().toLowerCase();
+ var list=WORDS.filter(function(w){var s=w.s||"sc";return(s==="both"||s===stage)&&(cat==="all"||w.c===cat)&&matches(w,q);});
+ if(!list.length){G.appendChild(el("p",{"class":"empty",text:t("none")}));return;}
+ list.forEach(function(w){
+  var b=el("button",{type:"button","class":"card"},[pic(w),ruby(w),el("span",{"class":"gloss",text:tr(w)[0]})]);
+  b.addEventListener("click",function(){openWord(w,b);});G.appendChild(b);
+ });
+}
+function renderPhrases(){
+ var P=$("phrases");P.textContent="";
+ var kid=store.get("gkz_kid",{g:"",c:"",n:""});
+ function field(key,label,mode){
+  var inp=el("input",{id:"kid-"+key,type:"text",inputmode:mode,autocomplete:"off"});inp.value=kid[key]||"";
+  inp.addEventListener("input",function(){kid[key]=inp.value.trim();store.set("gkz_kid",kid);});
+  return el("label",{"for":"kid-"+key},[el("span",{text:t(label)}),inp]);
+ }
+ PHRASES.forEach(function(p){
+  if(p.intro){
+   var isEn=stage==="en";
+   var b0=el("button",{type:"button","class":"phrase wide"},[el("b",{text:p[lang]}),el("span",{raw:isEn?"◯◯組の ◯◯の 保護者です。":"◯年◯組の ◯◯の 保護者です。",lang:"ja"})]);
+   b0.addEventListener("click",function(){
+    var g=kid.g||"◯",c=kid.c||(isEn?"◯◯":"◯"),n=kid.n||"◯◯";
+    /* the ◯ blanks are shown but never read aloud: only the parts that were filled in are spoken; nursery classes have a name, not a grade */
+    var say=(!isEn&&kid.g?kid.g+"年":"")+(kid.c?kid.c+"組の":"")+(kid.n?kid.n+"の":"")+"保護者です。";
+    if(isEn)openShow("⟦"+c+"⟧組の ⟦"+n+"⟧の 保護者です。",p[lang],false,b0,null,c+"-gumi no "+n+" no hogosha desu.",say);
+    else openShow(g+"年"+c+"組の ⟦"+n+"⟧の 保護者です。",p[lang],false,b0,null,g+"-nen "+c+"-kumi no "+n+" no hogosha desu.",say);
+   });
+   P.appendChild(b0);
+   P.appendChild(el("div",{"class":"kid"},[isEn?null:field("g","grade","numeric"),field("c","klass","text"),field("n","kid","text")]));
+   return;
+  }
+  var b=el("button",{type:"button","class":"phrase"},[el("b",{text:p[lang]}),lang==="ja"?null:el("span",{raw:p.jp,lang:"ja"})]);
+  b.addEventListener("click",function(){openShow(p.jp,p[lang],p.reasons,b,PA[p.id],p.ro);});P.appendChild(b);
+ });
+}
+function renderHelp(){
+ var H=$("help");H.textContent="";H.style.display="flex";H.style.flexDirection="column";H.style.gap="12px";
+ H.appendChild(el("div",{"class":"box"},[el("h2",{text:t("h1")}),el("p",{text:t("h1b")}),el("a",{"class":"tel",href:"tel:0942309096",text:"0942-30-9096"})]));
+ H.appendChild(el("div",{"class":"box"},[el("h2",{text:t("h2")}),el("p",{text:t("h2b")}),el("a",{href:"https://www.city.kurume.fukuoka.jp/1050kurashi/2140soudan/3050lifetalk/2024-0624-1127-244.html",target:"_blank",rel:"noopener",text:t("h2l")})]));
+ H.appendChild(el("div",{"class":"box"},[el("h2",{text:t("h3")}),el("p",{text:t("h3b")})]));
+ H.appendChild(el("p",{"class":"note",text:t("about")}));
+}
+
+/* ---------- sheet ---------- */
+function openSheet(nodes,from){
+ lastFocus=from||null;var S=$("sheet");S.textContent="";
+ var x=el("button",{type:"button","class":"x",text:t("close")});x.addEventListener("click",closeSheet);
+ S.appendChild(el("div",{"class":"sheet-top"},[x]));
+ nodes.forEach(function(n){if(n)S.appendChild(n);});
+ $("veil").hidden=false;S.scrollTop=0;x.focus();
+}
+function closeSheet(){$("veil").hidden=true;stopAudio();if(lastFocus&&lastFocus.isConnected)lastFocus.focus();}
+function openWord(w,from){
+ var d=tr(w);
+ var listen=el("button",{type:"button","class":"btn ghost",text:"🔊 "+t("listen")});
+ listen.addEventListener("click",function(){playSeq(["w_"+(w.au||w.id)],w.y);});
+ var ask=el("button",{type:"button","class":"btn",text:t("ask")});
+ ask.addEventListener("click",function(){openShow("「"+w.ja+"」に ついて、やさしい 日本語で 教えて ください。",t("ask"),false,from,["w_"+(w.au||w.id),"s_14"],"“"+w.r+"” ni tsuite, yasashii nihongo de oshiete kudasai.");});
+ var ul=el("ul",{"class":"todo"});
+ d[2].forEach(function(item,i){
+  var key=w.id+"_"+i,cb=el("input",{type:"checkbox",id:"cb_"+key});cb.checked=!!checks[key];
+  cb.addEventListener("change",function(){if(cb.checked)checks[key]=1;else delete checks[key];store.set("gkz_checks",checks);});
+  ul.appendChild(el("li",null,[el("label",{"for":"cb_"+key},[cb,el("span",{text:item})])]));
+ });
+ var head=el("div",null,[ruby(w),el("p",{"class":"ro",text:w.r})]);
+ $("sheet").setAttribute("aria-label",w.ja);
+ openSheet([
+  el("div",{"class":"hero"},[pic(w),head]),
+  el("p",{"class":"name",text:d[0]}),
+  el("p",{"class":"desc",text:d[1]}),
+  el("h2",{text:t("todo")}),ul,
+  el("div",{"class":"row"},[listen,ask]),
+  el("p",{"class":"note",text:t("varies")})
+ ],from);
+}
+function openShow(jp,meaning,withReasons,from,audio,ro,say){
+ var card=el("div",{"class":"showcard",lang:"ja"}),rom=el("p",{"class":"romaji",lang:"ja-Latn"}),chosen=-1,row=null,cur=jp;
+ function paint(){
+  cur=jp+(chosen>=0?" "+REASONS[chosen].jp:"");
+  card.textContent="";card.appendChild(furiNode(cur));
+  rom.textContent=(ro||"")+(chosen>=0?" "+REASONS[chosen].ro:"");
+ }
+ paint();
+ if(withReasons){
+  row=el("div",{"class":"row reasons",role:"group","aria-label":t("reason")});
+  REASONS.forEach(function(r,i){
+   var b=el("button",{type:"button","aria-pressed":"false",text:r[lang]});
+   b.addEventListener("click",function(){chosen=chosen===i?-1:i;Array.prototype.forEach.call(row.children,function(c,j){c.setAttribute("aria-pressed",String(j===chosen));});paint();});
+   row.appendChild(b);
+  });
+ }
+ var listen=el("button",{type:"button","class":"btn ghost",text:"🔊 "+t("listen")});
+ listen.addEventListener("click",function(){playSeq((audio||[]).concat(chosen>=0?["s_"+(15+chosen)]:[]),say||cur.replace(/[⟦⟧◯]/g,""));});
+ $("sheet").setAttribute("aria-label",t("show"));
+ openSheet([
+  el("h2",{text:t("show")}),card,rom,
+  lang==="ja"?null:el("p",{"class":"desc",text:meaning}),
+  withReasons?el("h2",{text:t("reason")}):null,row,
+  el("div",{"class":"row"},[listen])
+ ],from);
+}
+
+/* ---------- routing ---------- */
+function route(){
+ var v=(location.hash||"#words").slice(1);if(["words","teacher","help"].indexOf(v)<0)v="words";
+ ["words","teacher","help"].forEach(function(n){$("view-"+n).hidden=n!==v;var a=$("nav-"+n);if(n===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+}
+function renderAll(){renderChrome();renderGrid();renderPhrases();renderHelp();route();}
+
+$("q").addEventListener("input",renderGrid);
+$("veil").addEventListener("click",function(e){if(e.target===$("veil"))closeSheet();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("veil").hidden)closeSheet();});
+window.addEventListener("hashchange",route);
+renderAll();
+</script>
+</body>
+</html>
